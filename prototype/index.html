@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cockpit · Order management – AI OCR prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1f2124; --ink2:#4a4f55; --mute:#8a8f96; --line:#c4c8cd; --line2:#e3e5e8;
+  --blue:#0f5fa8; --blue-d:#0d4f8b; --blue-l:#eaf3fc;
+  --orange:#f39200; --orange-d:#e27f00;
+  --red:#c1272d;
+  --bg-body:#f7f7f8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Manrope,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);font-size:14px;
+  background:linear-gradient(115deg,#e6ecf4 0%,#eef0f2 40%,#f6ede4 75%,#f8e6d3 100%);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;padding:0}
+input,textarea{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.app{display:flex;gap:16px;height:100vh;padding:16px}
+
+/* ---------- Sidebar ---------- */
+.sidebar{width:236px;flex:none;background:rgba(255,255,255,.5);border-radius:24px;padding:22px 14px;display:flex;flex-direction:column;overflow:auto}
+.logo{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-size:20px;font-weight:500}
+.logo img{height:32px;width:auto;display:block}
+.company{display:flex;justify-content:space-between;align-items:center;padding:0 10px 30px;font-size:13px;color:#555;line-height:1.4}
+.company strong{color:var(--ink);font-weight:600}
+.nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font-weight:500;color:var(--ink);text-decoration:none;font-size:13.5px}
+.nav a .chev{margin-left:auto;width:14px;height:14px;color:#666}
+.nav .grp{background:#fff;border-radius:14px;padding:4px 6px 8px;margin:4px 0}
+.nav .sub{font-weight:400;padding:7px 10px 7px 22px;position:relative}
+.nav .sub:before{content:"";position:absolute;left:12px;top:12px;width:5px;height:6px;border-left:1.3px solid #555;border-bottom:1.3px solid #555}
+.nav .sub.active{background:#eef0f2}
+.side-foot{margin-top:auto;padding:16px 10px 0;border-top:1px solid #dfe2e6;display:flex;flex-direction:column;gap:14px;font-size:13.5px;font-weight:500;color:#333}
+
+/* ---------- Main ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;gap:16px}
+.topbar{background:#fff;border-radius:20px;height:68px;display:flex;align-items:center;padding:0 22px 0 26px;flex:none}
+.topbar h2{font-size:21px;font-weight:600;margin:0}
+.topbar .right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line2);border-radius:10px;display:grid;place-items:center;position:relative;background:#fff}
+.icon-btn .cnt{position:absolute;top:-8px;right:-6px;background:#c5c8f5;color:#2b2f8f;font-size:11px;font-weight:600;border-radius:9px;padding:2px 4px}
+.user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;line-height:1.3}
+.user .av{width:38px;height:38px;border:1px solid var(--line2);border-radius:10px;display:grid;place-items:center;font-weight:500}
+.view{flex:1;min-height:0;display:flex}
+
+/* ---------- Generic buttons (existing product) ---------- */
+.pill{height:34px;padding:0 16px;border-radius:999px;border:1px solid #cfd3d8;background:#fff;display:inline-flex;align-items:center;gap:8px;font-size:14px;white-space:nowrap}
+.pill:hover{border-color:#9aa0a7}
+.pill.sm{height:30px;font-size:13px;padding:0 12px}
+.pill.o-out{border-color:var(--orange);color:var(--orange-d)}
+.pill.o-out:hover,.pill.o-out:focus-visible,.pill.o-out:active{background:var(--orange);border-color:var(--orange);color:#fff;outline:0}
+.pill.o-fill{background:var(--orange);border-color:var(--orange);color:#fff;font-weight:500}
+.pill.o-fill:hover{background:var(--orange-d)}
+.pill:disabled{color:#b9bcc1;border-color:#dcdfe3;background:#fff;cursor:default}
+.pill.doc{color:var(--blue)}
+.pill.doc.sel{border-color:var(--blue);background:var(--blue-l);box-shadow:0 0 0 1px var(--blue) inset}
+.link{color:var(--blue);display:inline-flex;align-items:center;gap:8px}
+
+/* ---------- Orders list ---------- */
+.list-card{flex:1;background:#fff;border-radius:24px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.list-head{display:flex;justify-content:flex-end;padding:20px 28px 16px}
+.stabs{display:flex;gap:42px;padding:0 28px;border-bottom:1px solid var(--line2);font-size:20px}
+.stabs{overflow-x:auto;overflow-y:hidden}
+.stabs div{white-space:nowrap;flex:none;padding:10px 0 16px;display:flex;align-items:center;gap:8px;position:relative}
+.stabs .dot{width:10px;height:10px;border-radius:50%}
+.stabs svg.i{width:21px;height:21px}
+.stabs .act{color:var(--blue-d);font-weight:600}
+.stabs .act:after{content:"";position:absolute;left:0;bottom:-1px;width:44px;height:5px;border-radius:3px;background:var(--blue-d)}
+.stabs sup{background:var(--red);color:#fff;font-size:11px;border-radius:8px;padding:1px 4px;margin-left:-4px}
+.ltools{display:flex;align-items:center;gap:16px;padding:18px 28px}
+.ltools .search{flex:0 0 260px;display:flex;align-items:center;border-bottom:1px solid #cfd3d8;padding:6px 0;color:var(--mute);gap:8px}
+.ltools .search span{flex:1}
+.list-body{flex:1;min-height:0;display:flex;flex-direction:column;background:#fafafa}
+.table-wrap{flex:1;min-height:0;overflow:auto;margin:0 28px;background:#fafafa;border:1px solid #d3d5d8;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{position:sticky;top:0;background:#fafafa;text-align:left;font-weight:500;padding:14px 16px;border-bottom:1px solid #d3d5d8;z-index:1}
+td{padding:14px 16px;border-bottom:1px solid #d9dbde;vertical-align:middle}
+td .cb,th .cb{width:18px;height:18px;border:1px solid #c9ccd1;border-radius:2px;display:inline-block}
+.st{display:inline-flex;align-items:center;gap:8px}
+.st i{width:9px;height:9px;border-radius:50%;display:inline-block}
+td{background:#fff;transition:background .6s ease}
+tr.new td{background:#e8f6ec}
+td .sub2{font-size:12.5px;color:var(--ink2)}
+.lfoot{display:flex;align-items:center;gap:16px;padding:14px 28px;font-size:13.5px;color:var(--ink2)}
+.lfoot .pg{margin-left:auto;display:flex;gap:8px;align-items:center}
+.lfoot .pg span{width:28px;height:28px;display:grid;place-items:center;border-radius:6px}
+.lfoot .pg .on{background:var(--blue);color:#fff}
+.lbottom{border-top:1px solid var(--line2);padding:14px 28px;display:flex;align-items:center;gap:14px}
+
+/* ---------- Form ---------- */
+.form-wrap{flex:1;display:flex;gap:16px;min-width:0}
+.form-card{flex:1;min-width:0;background:#fff;border-radius:24px;display:flex;flex-direction:column;overflow:hidden}
+.fc-head{padding:16px 28px 0}
+.fc-title{display:flex;align-items:center;gap:14px;margin:10px 0 16px}
+.fc-title h1{font-size:30px;font-weight:300;margin:0;flex:1}
+.status{display:flex;align-items:center;gap:8px;margin-left:30px;font-size:15px}
+.status .l{color:var(--ink2)}
+.status i{width:9px;height:9px;border-radius:50%;background:#d81f26;display:inline-block}
+.ftabs{display:flex;gap:56px;padding:0 28px;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);font-size:17px}
+.ftabs div{padding:16px 0 18px;position:relative}
+.ftabs .act{color:var(--blue-d);font-weight:600}
+.ftabs .act:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:5px;border-radius:3px;background:var(--blue-d)}
+.fc-body{flex:1;min-height:0;overflow:auto;background:var(--bg-body);padding:26px 28px 40px;position:relative}
+.fc-foot{border-top:1px solid var(--line2);padding:12px 28px;display:flex;justify-content:space-between;background:#fff}
+.fc-foot .pill{height:40px;padding:0 22px;font-size:15px}
+
+.row{display:grid;gap:22px 20px}
+.r3{grid-template-columns:repeat(3,minmax(0,280px))}
+.r4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.top-row{display:flex;gap:22px 20px;margin-bottom:34px}
+.with-panel .top-row{flex-wrap:wrap}
+.top-row>.fld-wrap,.tmpl{flex:0 1 280px}
+.tmpl{margin-left:auto}
+.with-panel .stop-grid,.with-panel .r4{grid-template-columns:repeat(2,minmax(0,1fr))}
+.with-panel .fill{display:none}
+.with-panel .status .l{display:none}
+.with-panel .status{margin-left:8px}
+.fc-title h1{white-space:nowrap}
+
+
+/* outlined field */
+.fld-wrap{position:relative;min-width:0}
+.fld{margin:0;border:1px solid var(--line);border-radius:3px;background:#fff;padding:0 12px;min-width:0;height:48px;display:flex;align-items:center;gap:8px;cursor:default}
+.fld legend{font-size:12.5px;font-weight:600;color:#333;padding:0 4px;margin-left:-4px;line-height:1}
+.fld.click{cursor:pointer}
+.fld .v{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.fld .v.ph{color:var(--mute)}
+.fld input{flex:1;min-width:0;border:0;outline:0;background:transparent;font-size:15px;padding:0}
+.fld input::placeholder{color:var(--mute)}
+.fld .suf{color:var(--ink2);font-size:14px}
+.fld .pre{color:var(--ink2);font-size:13px}
+.fld svg.i{color:#555;width:16px;height:16px}
+.fld .chev{width:18px;height:18px;color:#444}
+.fld-wrap.open .fld,.fld:focus-within{border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}
+.fld-wrap.ta .fld{height:110px;align-items:flex-start;padding-top:6px}
+.fld-wrap.ta textarea{flex:1;height:96px;border:0;outline:0;resize:none;background:transparent;font-size:14px}
+.helper{font-size:12px;color:#444;margin-top:6px;padding-left:2px}
+.helper.r{text-align:right;padding-right:16px}
+/* mandatory error (existing product style) */
+.fld-wrap.has-err .fld{border-color:#1565c0;border-width:2px;padding:0 11px;box-shadow:none}
+.fld-wrap.has-err .fld .v.ph,.fld-wrap.has-err .fld input::placeholder{color:var(--red)}
+.fld-wrap.has-err.open .fld,.fld-wrap.has-err .fld:focus-within{box-shadow:0 0 0 2px rgba(21,101,192,.18)}
+.fld-wrap.has-err legend{color:var(--red);font-weight:700}
+.fld-wrap.has-err .helper:not(.err){display:none}
+.helper.err{color:var(--red);font-size:12.5px}
+.fld-wrap.pulse .fld{animation:pulse 1.2s ease 2}
+@keyframes pulse{50%{box-shadow:0 0 0 4px rgba(21,101,192,.25)}}
+/* AI badge (TMS 2.0) */
+.ai-badge{position:absolute;top:-14px;right:0;height:21px;display:flex;align-items:center;gap:5px;background:#1565c0;color:#fff;font-size:12px;font-weight:700;letter-spacing:.2px;border-radius:5px 5px 0 0;padding:0 9px;z-index:2;white-space:nowrap}
+
+/* stop */
+.stop{display:flex;gap:16px;margin-bottom:20px}
+.stop .arrows{width:28px;flex:none;display:flex;flex-direction:column;gap:10px;padding-top:24px}
+.round{width:26px;height:26px;border-radius:50%;border:1px solid #d5d8dc;background:#fff;display:grid;place-items:center;color:#555}
+.round svg.i{width:14px;height:14px}
+.stop-card{flex:1;min-width:0;background:#fff;border:1px solid #dfe2e6;border-radius:4px}
+.stop-head{display:flex;align-items:center;gap:14px;padding:18px 26px;border-bottom:1px solid #e6e8eb}
+.num{width:26px;height:26px;border-radius:50%;background:#1d63a8;color:#fff;display:grid;place-items:center;font-size:13px;box-shadow:0 0 0 2px #fff,0 0 0 3px #1d63a8}
+.stop-head h3{font-size:20px;font-weight:600;margin:0;flex:1}
+.rm{display:flex;align-items:center;gap:6px;color:var(--blue);font-size:15px}
+.rm:disabled{color:#c3c6cb}
+.stop-body{padding:24px 26px 26px}
+.stop-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px 20px}
+.add-req{margin:22px 0}
+.tasks{background:#f4f5f6;border:1px solid #e2e4e7;border-radius:2px;padding:18px 22px 8px;overflow-x:auto}
+.tasks h4{margin:0 0 14px;font-size:15px;font-weight:600}
+.trow{display:grid;grid-template-columns:90px 36px 250px 130px 130px 130px 130px 130px 140px 130px;gap:16px;align-items:center;min-width:max-content;margin-bottom:16px}
+.trow .lbl{font-size:14px}
+.ttot{display:grid;grid-template-columns:90px 36px 250px 130px 130px 130px 130px 130px 140px 130px;gap:16px;min-width:max-content;font-weight:600;font-size:14px;align-items:center;padding:6px 0 14px}
+.ttot .k{grid-column:1/6;display:flex;justify-content:space-between;align-items:center}
+.addtask{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-weight:400;font-size:15px}
+.addtask svg.i{width:22px;height:22px}
+.add-stop{margin:0 0 22px 44px}
+.disp{background:#fff;border:1px solid #dfe2e6;border-radius:4px}
+.disp-head{padding:20px 36px;border-bottom:1px solid #e6e8eb;font-size:20px;font-weight:600}
+.disp-body{padding:26px 36px 30px}
+.tgl{display:flex;align-items:center;gap:14px;margin-bottom:40px;font-size:14px}
+.tgl span{width:36px;height:20px;border-radius:12px;background:#e3e5e8;position:relative;border:1px solid #d3d6da}
+.tgl span:after{content:"";position:absolute;left:3px;top:3px;width:12px;height:12px;border-radius:50%;background:#888}
+.chk{display:flex;align-items:center;gap:12px;font-size:15px;margin-top:12px;cursor:pointer}
+.chk .bx{width:20px;height:20px;border:1.5px solid #9aa0a7;border-radius:3px;display:grid;place-items:center;flex:none;background:#fff}
+.chk.on .bx{background:var(--blue);border-color:var(--blue);color:#fff}
+.chk .bx svg.i{width:14px;height:14px;stroke-width:3}
+.radius{color:#c3c6cb;font-size:15px;margin-top:34px}
+
+/* dropdown layer */
+#dd-layer{position:fixed;z-index:50;display:none;background:#fff;border:1px solid #d5d8dc;box-shadow:0 10px 30px rgba(20,30,50,.14);border-radius:2px;max-height:360px;flex-direction:column}
+.dd-search{margin:8px;display:flex;align-items:center;border:1px solid #cfd3d8;border-radius:3px;padding:0 10px;height:44px;gap:8px}
+.dd-search input{flex:1;border:0;outline:0;font-size:15px}
+.dd-list{overflow:auto;flex:1}
+.dd-opt{display:flex;align-items:flex-start;gap:12px;padding:13px 18px;border-top:1px solid #eceef0;cursor:pointer;font-size:15px}
+.dd-opt:first-child{border-top:0}
+.dd-opt:hover{background:#f4f8fc}
+.dd-opt.sel{background:var(--blue-l);color:var(--blue)}
+.dd-opt .grow{flex:1;min-width:0}
+.dd-opt .right{color:var(--ink2);font-size:12.5px;white-space:nowrap;padding-top:2px}
+.dd-opt .warn{color:var(--red);font-size:12.5px;margin-top:3px;display:flex;gap:5px;align-items:center}
+.dd-opt .warn svg.i{width:13px;height:13px}
+.dd-opt .bx{width:20px;height:20px;border:1.5px solid #9aa0a7;border-radius:3px;display:grid;place-items:center;flex:none;background:#fff;margin-top:-1px}
+.dd-opt.sel .bx{background:var(--blue);border-color:var(--blue);color:#fff}
+.dd-opt .bx svg.i{width:14px;height:14px;stroke-width:3}
+.dd-opt .ico{color:var(--blue);margin-top:1px}
+.dd-foot{border-top:1px solid #eceef0;padding:10px;display:flex;justify-content:flex-end}
+.dd-empty{padding:14px 18px;color:var(--mute)}
+
+/* ================= AI OCR components — TMS 2.0 style ================= */
+.banner{border-radius:12px;border:1px solid;padding:16px 22px;margin-bottom:26px;position:relative;font-size:14.5px;line-height:1.55}
+.banner .t{font-weight:600}
+.banner .x{position:absolute;top:16px;right:18px;color:#444}
+.banner .acts{display:flex;gap:22px;margin-top:12px;align-items:center}
+.banner.info{background:#e7e8fb;border-color:#b9bdf2;color:#2c3aa3}
+.banner.info .t{color:#1f2a85}
+.banner.info .tonal{background:#b9bef6;color:#1f2fa5;border-radius:8px;padding:8px 16px;font-weight:600}
+.banner.info .txt{color:#1f2fa5;font-weight:600}
+.banner.warn{background:#fdf1df;border-color:#f0c98a;color:#8a4b12}
+.banner.warn .t{color:#7c3f05;cursor:pointer}
+.banner.warn .t:hover{text-decoration:underline}
+.banner.warn ul{margin:6px 0 0;padding-left:22px;color:#b4501a}
+.banner.ok{background:#e4f5ea;border-color:#9ed7b0;color:#2d6e43}
+.banner.ok .t{color:#1f5d35}
+
+/* modal */
+.overlay{position:fixed;inset:0;z-index:60;background:rgba(235,236,238,.5);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px);display:grid;place-items:center}
+.dlg{width:540px;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.12);padding:30px 30px 28px;position:relative}
+.dlg .x{position:absolute;top:22px;right:22px;color:#333}
+.dlg-h{display:flex;align-items:center;gap:14px}
+.tile{width:50px;height:50px;border:1px solid #e3e5e8;border-radius:11px;display:grid;place-items:center;background:#fafafa}
+.tile svg.i{width:22px;height:22px}
+.dlg-h h3{margin:0;font-size:24px;font-weight:600;letter-spacing:-.2px}
+.dlg p.d{font-size:15.5px;line-height:1.55;margin:18px 0 22px;color:#2a2d31}
+.drop{border:1.5px dashed #cfd3d8;border-radius:12px;background:#f7f7f8;padding:26px 20px 24px;text-align:center;transition:.15s}
+.drop.dragover{border-color:#1565c0;background:#eef5fd}
+.drop.dim{opacity:.55}
+.drop .up{width:50px;height:50px;border-radius:10px;background:#d6e9fd;color:#1565c0;display:grid;place-items:center;margin:0 auto 14px}
+.drop .up svg.i{width:22px;height:22px}
+.drop .cta{background:#fff;border:1px solid #e3e5e8;border-radius:10px;padding:11px 18px;color:#0d63c7;font-weight:600;font-size:15px}
+.drop .h1{margin-top:14px;font-size:15px;color:#333}
+.drop .h2{margin-top:6px;font-size:12.5px;color:#666}
+.frow{margin-top:18px;display:flex;align-items:center;gap:14px;border:1px solid #7ccf96;background:#ecf8f0;border-radius:10px;padding:11px 14px}
+.frow .ok{width:40px;height:40px;border-radius:8px;background:#a9e0bb;color:#1e6b3a;display:grid;place-items:center}
+.frow .nm{font-size:14px;font-weight:500}
+.frow .sz{font-size:13px;color:#444;margin-top:2px}
+.frow.bad{border-color:#e9a3a3;background:#fdf0f0}
+.frow.bad .ok{background:#f6c9c9;color:var(--red)}
+.frow .del{margin-left:auto;color:#333}
+.note{display:flex;gap:10px;font-size:12px;color:#444;margin:18px 0 0;align-items:center}
+.note b{font-size:11px}
+.dlg-f{display:flex;justify-content:flex-end;gap:14px;margin-top:30px}
+.btn{height:50px;border-radius:12px;padding:0 22px;font-size:16px;font-weight:500;border:1px solid #e0e2e5;background:#fff}
+.btn.pri{background:var(--orange);border-color:var(--orange);color:#fff}
+.btn.pri:hover{background:var(--orange-d)}
+.btn.pri:disabled{background:#f3f4f5;border-color:#f3f4f5;color:#9a9ea4;cursor:default}
+
+/* requirements modal (existing product) */
+.dlg.req{width:720px;border-radius:2px;padding:0}
+.req-h{display:flex;justify-content:space-between;align-items:center;padding:26px 36px 8px;font-size:24px}
+.req-b{display:grid;grid-template-columns:1fr 1fr;gap:6px 30px;padding:10px 36px 26px;border-bottom:1px solid #e6e8eb}
+.req-f{display:flex;justify-content:space-between;padding:20px 36px}
+
+/* extraction */
+.extract{flex:1;display:flex;align-items:center;justify-content:center;background:#fff;padding:30px}
+.ex-in{width:400px;text-align:left}
+.ex-in .tile{margin:0 auto;background:#eef4fc;border-color:#eef4fc;color:#333}
+.ex-in h2{text-align:center;font-size:22px;font-weight:500;margin:18px 0 10px}
+.ex-in .fn{text-align:center;color:#555;font-size:14px}
+.bar{height:4px;margin-top:30px;border-radius:3px;background:transparent;overflow:hidden}
+.bar div{height:100%;background:#1565c0;border-radius:3px;transition:width .5s linear}
+.elapsed{font-size:12.5px;color:#555;margin:10px 0 26px}
+.step{display:flex;gap:14px;margin-bottom:20px;align-items:flex-start}
+.step .n{width:24px;height:24px;border-radius:6px;display:grid;place-items:center;font-size:12px;flex:none;color:#9aa0a7}
+.step .tt{font-size:15px;color:#a4a8ae}
+.step .ss{font-size:12.5px;color:#555;margin-top:2px}
+.step.done .n{background:#c9ecd5;color:#1e6b3a}
+.step.done .n svg.i{width:13px;height:13px;stroke-width:3}
+.step.done .tt,.step.act .tt{color:#222;font-weight:500}
+.step.act .n{background:#e3eefc;color:#1565c0;font-weight:600}
+.ex-in .foot{text-align:center;font-size:12.5px;color:#444;margin-top:34px}
+.ex-in .cancel{display:block;margin:18px auto 0;font-size:16px;font-weight:600}
+
+/* source document panel */
+.doc-panel{width:400px;flex:none;background:#fff;border-radius:20px;padding:22px 22px 18px;display:flex;flex-direction:column;min-height:0}
+.dp-h{display:flex;justify-content:space-between}
+.dp-h .t{font-size:18px;font-weight:500}
+.dp-h .f{font-size:13px;color:#555;margin-top:3px}
+.seg{display:flex;gap:10px;margin:18px 0 16px}
+.seg button{height:42px;padding:0 18px;border-radius:10px;border:1px solid #e3e5e8;font-size:15px}
+.seg button.on{background:#e8f1fd;border-color:#e8f1fd;color:#0d63c7}
+.viewer{flex:1;min-height:0;background:#3c3c3c;border-radius:8px 8px 0 0;display:flex;flex-direction:column;overflow:hidden}
+.viewer iframe,.viewer .imgwrap{flex:1;border:0;width:100%;background:#525659}
+.viewer .imgwrap{overflow:auto;display:flex;justify-content:center;padding:12px}
+.viewer img{max-width:100%;background:#fff}
+.viewer .empty{color:#ddd;padding:30px;text-align:center;font-size:13px}
+.rtext{border:1px solid #e3e5e8;border-radius:10px;padding:18px 20px;font-size:14.5px;line-height:1.75;overflow:auto}
+mark.e{background:#b7eac6;color:#174d2b;border-radius:3px;padding:1px 3px}
+mark.c{background:#fde8e8;color:#b3261e;border:1px solid #e49090;border-radius:3px;padding:0 3px}
+.legend{display:flex;gap:12px;margin-top:14px;font-size:13px}
+
+/* toast */
+.toast{position:fixed;right:30px;bottom:30px;z-index:70;background:#effaf2;border:1px solid #7fd19b;border-radius:12px;padding:15px 18px;display:flex;gap:14px;align-items:center;width:470px;font-size:15px;color:#263a2d;box-shadow:0 8px 24px rgba(0,0,0,.08);animation:tin .3s ease}
+.toast .ic{width:22px;height:22px;border-radius:50%;border:1.6px solid #2f9a55;color:#2f9a55;display:grid;place-items:center;flex:none}
+.toast .ic svg.i{width:13px;height:13px;stroke-width:2.6}
+.toast .x{margin-left:auto;color:#333}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+
+/* proto hint */
+.hint{position:fixed;left:16px;bottom:16px;z-index:80;background:#1f2124;color:#fff;font-size:12px;border-radius:8px;padding:8px 12px;opacity:.85}
+.hint button{color:#ffc46b;margin-left:8px;text-decoration:underline}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar" id="sidebar"></aside>
+  <main class="main">
+    <header class="topbar">
+      <h2>Order management</h2>
+      <div class="right">
+        <div class="icon-btn" data-i="bell"><span class="cnt">99+</span></div>
+        <div class="icon-btn" data-i="help"></div>
+        <div class="user"><div class="av">TU</div><div>Tms-Admin<br>User</div><span data-i="chevD"></span></div>
+      </div>
+    </header>
+    <div class="view" id="view"></div>
+  </main>
+</div>
+<div id="dd-layer"></div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<input type="file" id="file-in" accept=".pdf,.jpg,.jpeg,.png,.eml" hidden>
+
+<script>
+/* ======================= icons ======================= */
+const IC={
+ chevD:'<path d="m6 9 6 6 6-6"/>',chevU:'<path d="m18 15-6-6-6 6"/>',
+ left:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
+ bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+ help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
+ search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+ plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',plusC:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+ upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+ file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
+ check:'<path d="M20 6 9 17l-5-5"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+ cal:'<rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+ more:'<circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/>',
+ route:'<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+ alert:'<circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/>',
+ warnT:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+ filter:'<path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/>',sliders:'<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+ card:'<rect width="20" height="14" x="2" y="5" rx="2"/><path d="M2 10h20"/>',flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><path d="M4 22v-7"/>',
+ zap:'<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',wrench:'<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+ doc:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8M8 17h8M8 9h2"/>',
+ chart:'<path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/>',
+ truck:'<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+ building:'<path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-5h4v5"/>',
+ export:'<path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/>',
+ zoom:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/>',dl:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+ info:'<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>'
+};
+const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('beforeend',ic(el.dataset.i)));
+
+/* ======================= master data ======================= */
+const CUSTOMERS=['[1] Atlas Logistik GmbH, Hamburg','[7] Lemberg_1 (Customer) - PLN, Lviv','[10] CUS, Lviv','[14] Toys Gmb, Duisburg','[23] Müller Transporte AG, Berlin','[35] Rheintal Papierwerke AG, Mannheim','[91] Baltijos Prekės UAB, Vilnius'];
+const COMPANIES=['Baltijos Prekės UAB','Müller Transporte AG','Rheintal Papierwerke AG','Toys Gmb','Atlas Logistik GmbH'];
+const ADDRESSES=[
+ {v:'Hauptsitz, Tusarova 7, 170 00 Praha 7-Holešovice, CZ',r:'Baltijos Prekės UAB'},
+ {v:'Lager, Ludvíkova 5, 190 00 Praha 9, CZ',r:'Baltijos Prekės UAB'},
+ {v:'Letališka cesta 16, 1000 Ljubljana, SI',r:'New delivery party'},
+ {v:'Dunajska cesta 151, 1000 Ljubljana, SI',r:'New delivery party'},
+ {v:'Hauptsitz, Max-Planck-Straße 136, 13509 Berlin, DE',r:'Müller Transporte AG'},
+ {v:'Lager, Carl-Benz-Straße 106, 13509 Berlin, DE',r:'Müller Transporte AG'},
+ {v:'Werk, Carl-Benz-Straße 73, 10553 Berlin, DE',r:'Rheintal Papierwerke AG'},
+ {v:'Hafenstraße 12, 47119 Duisburg, DE',r:'Toys Gmb'}];
+const OPTS={
+ customer:{list:CUSTOMERS,search:1,addNew:1},freightPayer:{list:CUSTOMERS,search:1,addNew:1},
+ template:{list:['FTL Praha → Berlin','Weekly Lviv shuttle','Groupage DE-South']},
+ type:{list:['Loading','Unloading','Unloading/Loading','POI']},
+ company:{list:COMPANIES,search:1,addNew:1},
+ address:{list:ADDRESSES,search:1,addr:1},
+ packaging:{list:['Euro pallet','Industrial pallet','Pallet 1','Box','PW Package Euro Pallet General','PW Package SKOdbblz'],search:1,addNew:1},
+ truckType:{list:['Trailer truck','Rigid truck','Swap body truck','Truck <= 12 t','Truck <= 7.5 t','Truck <= 3.5 t'],search:1,multi:1},
+ bodyType:{list:['20 ft container','40 ft container','45 ft container','Belt trailer','Box truck','Car transporter','Curtainsider','Refrigerated'],search:1,multi:1},
+ specs:{list:['2nd driver','Anti slip mats','Back tipper','Code XL','Curtainsider','Customs seal ring'],search:1,multi:1},
+ truck:{list:[{v:'',l:'Not selected'},{v:'DD-88-87'},{v:'AA-9CCC'},{v:'TMS 888',w:1},{v:'DD-87-88'}],search:1},
+ trailer:{list:[{v:'',l:'Not selected'},{v:'CHEMNITZ12',w:1},{v:'RASMUS_TRAILER',w:1},{v:'PW-TRAILER-FMS-37',w:1},{v:'MF DM 115'}],search:1},
+ driver:{list:[{v:'',l:'Not selected'},{v:'Liubomyr ATester'},{v:'Sherlock Holmes'},{v:'Test Renner1783702266250'}],search:1},
+ codriver:{list:[{v:'',l:'Not selected'},{v:'Liubomyr ATester'},{v:'Sherlock Holmes'},{v:'Test Renner1783702266250'}],search:1}
+};
+const REQS=['German-speaking drivers','Loading and unloading by driver','Loading and unloading with lifting platform','Rear loading and unloading','Side loading and unloading','Telephone booking necessary','Time slot booking necessary','3.5 tons truck only'];
+
+/* ======================= state ======================= */
+const S={view:'list',orders:[
+ {id:1403,st:'Undispatched',dr:'Liubomyr ATester'},{id:1559,st:'Undispatched'},{id:1402,st:'Dispatched',dr:'Liubomyr ATester'},
+ {id:1308,st:'In progress'},{id:1441,st:'In progress',dr:'Sherlock Holmes'},{id:1330,st:'In progress',dr:'Test Renner1783702266250'},
+ {id:1316,st:'Invoicing',dr:'Sherlock Holmes'},{id:1317,st:'Invoicing'},{id:1290,st:'Completed',dr:'Sherlock Holmes'},{id:1288,st:'Completed'},{id:1275,st:'Cancelled'}],
+ counts:{all:324,und:170},nextId:1560};
+const STC={'Undispatched':'#d81f26','Dispatched':'#b9bcc1','In progress':'#2f7fd1','Invoicing':'#f08a00','Completed':'#1fa64a','Cancelled':'#8a8f96'};
+const newTask=t=>({packaging:'',l:'',w:'',h:'',qty:t==='Loading'?'1':'0',weight:'',m3:'',ldm:''});
+const newStop=t=>({type:t,company:'',date:'',time:'',reference:'',address:'',note:'',reqs:[],tasks:[newTask(t)]});
+const newOrder=()=>({customer:'',freightPayer:'',reference:'',template:'',stops:[newStop('Loading'),newStop('Unloading')],
+ d:{truckType:['Trailer truck'],bodyType:[],specs:[],truck:'',trailer:'',driver:'',codriver:'',trailerReq:true,driverReq:true,approval:true,codriverReq:true}});
+
+function ref(key){const p=key.split('.');let o=S.order,i=0;
+ if(p[0]==='s'){o=o.stops[+p[1]];i=2;if(p[2]==='t'){o=o.tasks[+p[3]];i=4;}}else if(p[0]==='d'){o=o.d;i=1;}
+ return [o,p[i]];}
+const get=k=>{const[o,f]=ref(k);return o[f]};
+const set=(k,v)=>{const[o,f]=ref(k);o[f]=v;if(S.mode==='review')S.corrected.add(k);};
+const field=k=>k.split('.').pop();
+const isEmpty=v=>Array.isArray(v)?!v.length:!String(v??'').trim();
+
+/* ======================= sidebar / list ======================= */
+function renderSidebar(){
+ const g=(i,t,c)=>`<a href="#">${ic(i)}${t}${c?ic('chevD','chev'):''}</a>`;
+ document.getElementById('sidebar').innerHTML=`
+ <div class="logo"><img src="assets/dkv-logo.webp" alt="DKV">Cockpit</div>
+ <div class="company"><div>TRANS LOGRONO SA<br><strong>0000133337</strong></div>${ic('chevD')}</div>
+ <nav class="nav">${g('card','Cards and prices',1)}${g('flag','Toll',1)}${g('zap','E-Mobility',1)}${g('wrench','Vehicle services')}${g('doc','Invoices')}${g('chart','Analytics',1)}
+ <div class="grp"><a href="#">${ic('truck')}<b style="font-weight:600">Transport management</b>${ic('chevU','chev')}</a>
+ ${['Order management','Planning view','Track & Trace','Freight exchange','Resource planner','Invoices','Documents','Transport participants','Configuration'].map((t,i)=>`<a href="#" class="sub ${i?'':'active'}" ${i?'':'data-action="to-list"'}>${t}</a>`).join('')}</div></nav>
+ <div class="side-foot"><span>Start Tour</span><span>Data Privacy</span><span>Imprint</span></div>`;
+}
+function renderList(){
+ const tab=(t,c,n,act)=>`<div class="${act?'act':''}">${c?`<i class="dot" style="background:${c}"></i>`:''}${t}${n?` <span style="color:#444">${ic('warnT')}</span><sup>${n}</sup>`:''}</div>`;
+ const rows=S.orders.map(o=>`<tr class="${o.id===S.highlight?'new':''}"><td><span class="cb"></span></td><td>${o.id}</td>
+  <td><span class="st"><i style="background:${STC[o.st]}"></i>${o.st}</span></td>
+  <td>${o.co?`${esc(o.co)}<div class="sub2">${esc(o.org)}</div>`:''}</td><td>${esc(o.dr||'')}</td><td style="text-align:right;color:#555">${ic('more')}</td></tr>`).join('');
+ document.getElementById('view').innerHTML=`<section class="list-card">
+  <div class="list-head"><button class="pill o-out" data-action="new-order" style="height:42px;padding:0 24px;font-size:16px">${ic('plus')}Create new order</button></div>
+  <div class="stabs">${tab('All','',S.counts.all,1)}${tab('Undispatched',STC['Undispatched'],S.counts.und)}${tab('Dispatched',STC['Dispatched'],130)}${tab('In progress',STC['In progress'],24)}${tab('Invoicing',STC['Invoicing'])}${tab('Completed',STC['Completed'])}${tab('Cancelled')}</div>
+  <div class="list-body"><div class="ltools"><button class="pill">${ic('filter')}Filter</button><div class="search"><span>Search</span>${ic('x')}${ic('search')}</div>
+   <button class="pill">${ic('cal')}01/06/2026 - 30/11/2026</button><button class="pill" style="margin-left:auto">${ic('sliders')}driver</button></div>
+  <div class="table-wrap"><table><thead><tr><th style="width:56px"><span class="cb"></span></th><th>ID</th><th>Status</th><th>Company<div style="font-size:12px;font-weight:400">Origin address</div></th><th>Driver</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="lfoot">Rows 1-30 of ${S.counts.all+187}<div class="pg"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>18</span><span>›</span></div></div></div>
+  <div class="lbottom">${S.counts.all+187} orders <button class="pill" disabled>${ic('doc')}Generate draft for customer invoice</button><button class="pill">${ic('export')}Export all</button></div>
+ </section>`;
+}
+
+/* ======================= form ======================= */
+function fld(key,label,o={}){
+ const val=get(key),f=field(key),spec=OPTS[f],open=S.open&&S.open.key===key;
+ let inner;
+ if(o.kind==='input'){inner=`${o.pre?`<span class="pre">${o.pre}</span>`:''}${o.icon?ic(o.icon):''}<input data-input="${key}" value="${esc(val)}" placeholder="${o.ph||''}">${o.suf?`<span class="suf">${o.suf}</span>`:''}`;}
+ else if(o.kind==='ta'){inner=`<textarea data-input="${key}" maxlength="255">${esc(val)}</textarea>`;}
+ else{const disp=Array.isArray(val)?val.join(', '):(spec&&spec.list.find(x=>x.v===val&&x.l)?.l)||val;
+  inner=`${o.icon?ic(o.icon):''}<span class="v ${disp?'':'ph'}">${esc(disp||o.ph||'Select value')}</span>${ic(open?'chevU':'chevD','chev')}`;}
+ const click=!o.kind?`data-action="open" data-key="${key}"`:'';
+ return `<div class="fld-wrap ${open?'open':''} ${o.kind==='ta'?'ta':''}" data-key="${key}">
+  <fieldset class="fld ${o.kind?'':'click'}" ${click}>${label?`<legend>${label}${o.opt?' (optional)':''}</legend>`:''}${inner}</fieldset>
+  ${o.helper?`<div class="helper ${o.kind==='ta'?'r':''}">${o.helper}</div>`:''}</div>`;
+}
+function stopHtml(s,i){
+ const n=S.order.stops.length,k=`s.${i}`,unload=s.type==='Unloading';
+ const tot=s.tasks.reduce((a,t)=>({q:a.q+(+t.qty||0),w:a.w+(+t.weight||0),m:a.m+(+t.m3||0),l:a.l+(+String(t.ldm).replace(',','.')||0)}),{q:0,w:0,m:0,l:0});
+ const fmt=v=>v.toFixed(2).replace('.',',');
+ const tasks=s.tasks.map((t,j)=>{const tk=`${k}.t.${j}`;return `<div class="trow"><span class="lbl">${esc(s.type||'Loading')}</span><span>#${j+1}</span>
+   ${fld(tk+'.packaging','Packaging &amp; transport goods')}
+   ${fld(tk+'.l','Dimensions per unit',{kind:'input',pre:'L:',suf:'mm',ph:'0'})}${fld(tk+'.w','',{kind:'input',pre:'W:',suf:'mm',ph:'0'})}${fld(tk+'.h','',{kind:'input',pre:'H:',suf:'mm',ph:'0'})}
+   ${fld(tk+'.qty','Quantity',{kind:'input',suf:'units',ph:'0'})}${fld(tk+'.weight','Weight',{kind:'input',suf:'kg',ph:'0'})}
+   ${fld(tk+'.m3','Cubical meters',{kind:'input',suf:'m³',ph:'0,00'})}${fld(tk+'.ldm','Loading meters',{kind:'input',suf:'m',ph:'0,00'})}</div>`}).join('');
+ return `<div class="stop"><div class="arrows">${i>0?`<button class="round" data-action="mv" data-i="${i}" data-d="-1">${ic('up')}</button>`:''}${i<n-1?`<button class="round" data-action="mv" data-i="${i}" data-d="1">${ic('down')}</button>`:''}</div>
+ <div class="stop-card"><div class="stop-head"><span class="num">${i+1}</span><h3>Stop information</h3><button class="rm" data-action="rm-stop" data-i="${i}" ${n<=2?'disabled':''}>${ic('trash')}Remove stop</button></div>
+ <div class="stop-body"><div class="stop-grid">
+  ${fld(k+'.type','Stop type')}${fld(k+'.company','Company',{opt:1})}
+  ${fld(k+'.date','Plan date',{kind:'input',icon:'cal',ph:'DD/MM/YYYY',helper:'DD/MM/YYYY'})}${fld(k+'.time','Plan time',{kind:'input',icon:'clock',ph:'00:00 - 00:00',helper:'24 hour clock format'})}
+  ${fld(k+'.reference','Reference',{kind:'input',opt:1})}${fld(k+'.address','Stop address search',{icon:'search',ph:'Search address'})}<div class="fill"></div><div class="fill"></div>
+  ${fld(k+'.note','Note',{kind:'ta',opt:1,helper:`${s.note.length} / 255`})}
+ </div>
+ <div class="add-req"><button class="pill" data-action="req" data-i="${i}">${ic('plus')}Add requirements${s.reqs.length?` (${s.reqs.length})`:''}</button></div>
+ <div class="tasks"><h4>Tasks</h4>${tasks}
+  <div class="ttot"><div class="k"><button class="addtask" data-action="add-task" data-i="${i}">${ic('plusC')}Add a task</button><span>Total stop ${unload?'unload':'load'}:</span></div>
+  <span>${tot.q} units</span><span>${tot.w} kg</span><span>${fmt(tot.m)} m³</span><span>${fmt(tot.l)} m</span></div></div>
+ </div></div></div>`;
+}
+function bannerHtml(){
+ if(S.mode==='manual')return S.entryBanner?`<div class="banner info"><button class="x" data-action="close-entry">${ic('x')}</button>
+  <div class="t">Got this order as a PDF, photo or email?</div><div>Upload the document and the AI will prefill the order for you. You can change every field before saving.</div>
+  <div class="acts"><button class="tonal" data-action="upload">Create from document</button><button class="txt" data-action="close-entry">Fill in manually</button></div></div>`:'';
+ const iss=issues(),n=iss.length;
+ if(n)return `<div class="banner warn"><div class="t" data-action="next-issue">${n} field${n>1?'s need':' needs'} your attention</div>
+  <div>Review the form and complete the highlighted fields before creating the order.</div></div>`;
+ const c=S.corrected.size;
+ return `<div class="banner ok"><div class="t">All fields reviewed – ready to create the order</div><div>${c?`You corrected ${c} value${c>1?'s':''}.`:'All values were taken from the document.'}</div></div>`;
+}
+function renderForm(){
+ const body=document.querySelector('.fc-body'),st=body?body.scrollTop:0;
+ const ai=S.mode==='review',ex=S.mode==='extracting',o=S.order,d=o.d;
+ const chk=(k,t)=>`<div class="chk ${d[k]?'on':''}" data-action="chk" data-k="${k}"><span class="bx">${d[k]?ic('check'):''}</span>${t}</div>`;
+ const docBtn=ai?`<button class="pill doc ${S.panel?'sel':''}" data-action="toggle-panel">${ic('file')}Source document</button>`
+   :`<button class="pill o-out" data-action="upload">${ic('upload')}Create from document</button>`;
+ const content=ex?extractHtml():`
+  <div class="fc-body"><div id="status-banner">${bannerHtml()}</div>
+   <div class="top-row">${fld('customer','Customer',{ph:'Select value'})}${fld('freightPayer','Freight payer')}${fld('reference','Customer reference',{kind:'input',opt:1})}<div class="tmpl">${fld('template','Template')}</div></div>
+   ${o.stops.map((s,i)=>stopHtml(s,i)+(i<o.stops.length-1?'':'')).join('')}
+   <div class="add-stop"><button class="pill o-out" data-action="add-stop">${ic('plus')}Add a stop</button></div>
+   <div class="disp"><div class="disp-head">Dispatching information</div><div class="disp-body">
+    <div class="tgl"><span></span>Select from third-party fleet</div>
+    <div class="row r4">${fld('d.truckType','Truck type')}${fld('d.bodyType','Body type',{opt:1})}${fld('d.specs','Specifications',{opt:1})}<div class="fill"></div>
+     ${fld('d.truck','Truck',{ph:'Not selected'})}<div>${fld('d.trailer','Trailer',{opt:1,ph:'Not selected'})}${chk('trailerReq','Trailer required')}</div>
+     <div>${fld('d.driver','Driver',{ph:'Not selected'})}${chk('driverReq','Driver required')}${chk('approval','Driver approval required')}</div>
+     <div>${fld('d.codriver','Co-driver',{opt:1,ph:'Not selected'})}${chk('codriverReq','Co-driver required')}</div></div>
+    <div class="radius">Truck radius search</div></div></div>
+  </div>
+  <div class="fc-foot"><button class="pill" data-action="to-list">Cancel</button><button class="pill o-fill" id="save-btn" data-action="save">Save order</button></div>`;
+ document.getElementById('view').innerHTML=`<div class="form-wrap ${ai&&S.panel?'with-panel':''}">
+  <section class="form-card">${ex?'':`<div class="fc-head"><button class="pill sm" data-action="to-list">${ic('left')}Back to Orders</button>
+   <div class="fc-title"><h1>New order</h1>${docBtn}<button class="pill">${ic('route')}Route optimization</button><div class="status"><span class="l">Status:</span><i></i>Undispatched</div><span style="color:#555;margin-left:14px">${ic('more')}</span></div></div>`}
+   ${ex?'':`<div class="ftabs"><div class="act">Stops</div><div>Financial indicators</div><div>Documents</div></div>`}
+   ${content}</section>
+  ${ai&&S.panel?panelHtml():''}</div>`;
+ const nb=document.querySelector('.fc-body');if(nb)nb.scrollTop=st;
+ if(nb)nb.addEventListener('scroll',placeDD);
+ updateValidation();renderDD();
+}
+
+/* ======================= validation ======================= */
+function requiredKeys(){const k=['customer','freightPayer'];S.order.stops.forEach((s,i)=>k.push(`s.${i}.type`,`s.${i}.date`,`s.${i}.time`,`s.${i}.address`));k.push('d.truckType');return k;}
+const issues=()=>requiredKeys().filter(k=>isEmpty(get(k)));
+function updateValidation(){
+ const iss=issues(),show=S.mode==='review';
+ document.querySelectorAll('.fld-wrap[data-key]').forEach(el=>{
+  const k=el.dataset.key,idx=iss.indexOf(k),err=show&&idx>-1;
+  el.classList.toggle('has-err',err);el.querySelectorAll('.ai-badge,.helper.err').forEach(x=>x.remove());
+  if(err){el.insertAdjacentHTML('beforeend',`<span class="ai-badge">${idx+1} of ${iss.length}</span><div class="helper err">This is a mandatory field.</div>`);}
+ });
+ const b=document.getElementById('status-banner');if(b&&S.mode==='review')b.innerHTML=bannerHtml();
+ const sv=document.getElementById('save-btn');if(sv)sv.disabled=iss.length>0;
+}
+
+/* ======================= dropdown ======================= */
+function ddHtml(){
+ const key=S.open.key,f=field(key),spec=OPTS[f],val=get(key);
+ const items=spec.list.map(x=>typeof x==='string'?{v:x}:x);
+ const opts=items.map(x=>{const sel=Array.isArray(val)?val.includes(x.v):val===x.v;const lab=x.l||x.v;
+  return `<div class="dd-opt ${sel?'sel':''}" data-action="pick" data-val="${esc(x.v)}" data-f="${esc((lab+' '+(x.r||'')).toLowerCase())}">
+   ${spec.multi?`<span class="bx">${sel?ic('check'):''}</span>`:''}${spec.addr?ic('building','ico'):''}
+   <div class="grow">${esc(lab)}${x.w?`<div class="warn">${ic('alert')}Cargo space info not available</div>`:''}</div>${x.r?`<span class="right">${esc(x.r)}</span>`:''}</div>`}).join('');
+ return `${spec.search?`<div class="dd-search"><input data-dd-search placeholder="Search" value="${esc(S.open.q||'')}">${ic('search')}</div>`:''}
+  <div class="dd-list">${opts}<div class="dd-empty" style="display:none">No results</div></div>${spec.addNew?`<div class="dd-foot"><button class="pill sm" data-action="close-dd">${ic('plus')}Add new</button></div>`:''}`;
+}
+function renderDD(){
+ const L=document.getElementById('dd-layer');
+ if(!S.open){L.style.display='none';L.innerHTML='';return;}
+ L.innerHTML=ddHtml();L.style.display='flex';placeDD();
+ const inp=L.querySelector('[data-dd-search]');if(inp){inp.focus({preventScroll:true});filterDD(inp.value);}
+}
+function placeDD(){
+ if(!S.open)return;const L=document.getElementById('dd-layer');
+ const el=document.querySelector(`.fld-wrap[data-key="${S.open.key}"] .fld`);if(!el){S.open=null;renderDD();return;}
+ const r=el.getBoundingClientRect(),isAddr=field(S.open.key)==='address';
+ L.style.width=Math.max(r.width,isAddr?520:240)+'px';L.style.left=r.left+'px';
+ const h=L.offsetHeight,below=innerHeight-r.bottom;
+ L.style.top=(below>=h+10||below>r.top?r.bottom+2:r.top-h-2)+'px';
+}
+function filterDD(q){q=q.toLowerCase().trim();let any=0;
+ document.querySelectorAll('#dd-layer .dd-opt').forEach(o=>{const m=!q||o.dataset.f.includes(q);o.style.display=m?'':'none';any|=m;});
+ const e=document.querySelector('#dd-layer .dd-empty');if(e)e.style.display=any?'none':'';}
+
+/* ======================= AI flow ======================= */
+function openUpload(){S.upload={file:null,err:''};renderModal();}
+function renderModal(){
+ const R=document.getElementById('modal-root');
+ if(S.upload){const u=S.upload,f=u.file;
+  R.innerHTML=`<div class="overlay"><div class="dlg"><button class="x" data-action="close-upload">${ic('x')}</button>
+  <div class="dlg-h"><div class="tile">${ic('upload')}</div><h3>Create order from document</h3></div>
+  <p class="d">Upload a transport order (PDF, photo or email). The AI extracts customer, stops, dates and freight – you review and confirm.</p>
+  <div class="drop ${f&&!u.err?'dim':''}" id="drop"><div class="up">${ic('upload')}</div><button class="cta" data-action="pick-file">Click to upload</button>
+   <div class="h1">or drag a transport order here</div><div class="h2">PDF, JPG, PNG, email (.eml) · max. 10 MB</div></div>
+  ${f?`<div class="frow ${u.err?'bad':''}"><span class="ok">${ic(u.err?'alert':'check')}</span><div><div class="nm">${esc(f.name)}</div><div class="sz">${u.err?esc(u.err):`${fsize(f.size)} · ready`}</div></div><button class="del" data-action="rm-file">${ic('trash')}</button></div>`:''}
+  <div class="note"><b>i</b>Nothing is saved until you create the order. The document is then attached to it.</div>
+  <div class="dlg-f"><button class="btn" data-action="close-upload">Cancel</button><button class="btn pri" data-action="extract" ${f&&!u.err?'':'disabled'}>Extract order data</button></div></div></div>`;
+  const dz=document.getElementById('drop');
+  ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));
+  ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));
+  dz.addEventListener('drop',e=>{const fl=e.dataTransfer.files[0];if(fl)takeFile(fl)});
+ }else if(S.req!=null){const sel=S.reqSel;
+  R.innerHTML=`<div class="overlay" style="background:rgba(60,60,60,.35);backdrop-filter:none"><div class="dlg req"><div class="req-h">Add requirements<button data-action="close-req">${ic('x')}</button></div>
+  <div class="req-b">${REQS.map(r=>`<div class="chk ${sel.includes(r)?'on':''}" data-action="req-tg" data-r="${esc(r)}"><span class="bx">${sel.includes(r)?ic('check'):''}</span>${r}</div>`).join('')}</div>
+  <div class="req-f"><button class="pill" style="height:42px;padding:0 24px" data-action="close-req">Cancel</button><button class="pill o-fill" style="height:42px;padding:0 26px" data-action="req-save">Save</button></div></div></div>`;
+ }else R.innerHTML='';
+}
+const fsize=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
+function takeFile(f){const ok=/\.(pdf|jpe?g|png|eml)$/i.test(f.name);
+ S.upload.file=f;S.upload.err=!ok?'File type not supported – use PDF, JPG, PNG or .eml':f.size>10485760?`${fsize(f.size)} – file is larger than 10 MB`:'';renderModal();}
+
+const STEPS=[['Reading the document','1 page read',1300],['Recognising order details','Baltijos Prekės UAB · Curtainsider 13.6 m',1700],['Detecting stops, dates & times','2 stops · 12.12.2026',1500],['Detecting tasks','1 Euro pallet · 2,800 kg',1200],['Matching customers & addresses','Orbit address book',1300]];
+function startExtraction(){
+ const f=S.upload.file;if(S.fileUrl)URL.revokeObjectURL(S.fileUrl);
+ S.file=f;S.fileUrl=URL.createObjectURL(f);S.upload=null;renderModal();
+ S.mode='extracting';S.step=0;S.t0=Date.now();S.open=null;renderForm();
+ const tick=()=>{if(S.mode!=='extracting')return;updExtract();};S.tick=setInterval(tick,250);
+ const run=i=>{if(S.mode!=='extracting')return;if(i>=STEPS.length){finishExtraction();return;}S.step=i;updExtract();S.timer=setTimeout(()=>run(i+1),STEPS[i][2]);};
+ run(0);
+}
+function extractHtml(){return `<div class="extract"><div class="ex-in"><div class="tile">${ic('file')}</div><h2>Extracting order data</h2>
+ <div class="fn">${esc(S.file.name)} · ${fsize(S.file.size)}</div><div class="bar"><div id="ex-bar" style="width:4%"></div></div><div class="elapsed" id="ex-el">0 s elapsed</div>
+ <div id="ex-steps"></div><div class="foot">Nothing is saved until you review it. You can change every field.</div>
+ <button class="cancel" data-action="cancel-extract">Cancel &amp; fill in manually</button></div></div>`;}
+function updExtract(){
+ const total=STEPS.reduce((a,s)=>a+s[2],0),el=Date.now()-S.t0;
+ const b=document.getElementById('ex-bar');if(!b)return;b.style.width=Math.min(100,4+96*el/total)+'%';
+ document.getElementById('ex-el').textContent=Math.floor(el/1000)+' s elapsed';
+ document.getElementById('ex-steps').innerHTML=STEPS.map((s,i)=>{const c=i<S.step?'done':i===S.step?'act':'';
+  return `<div class="step ${c}"><span class="n">${i<S.step?ic('check'):i+1}</span><div><div class="tt">${s[0]}</div>${c==='done'?`<div class="ss">${s[1]}</div>`:c==='act'?'<div class="ss">Running …</div>':''}</div></div>`}).join('');
+}
+function stopExtraction(){clearInterval(S.tick);clearTimeout(S.timer);}
+function finishExtraction(){
+ stopExtraction();const o=S.order;
+ o.customer='[91] Baltijos Prekės UAB, Vilnius';o.freightPayer='[91] Baltijos Prekės UAB, Vilnius';o.reference='DE-2612-3054';
+ o.stops=[
+  {type:'Loading',company:'Baltijos Prekės UAB',date:'12/12/2026',time:'08:00 - 12:00',reference:'',address:'Hauptsitz, Tusarova 7, 170 00 Praha 7-Holešovice, CZ',note:'Please confirm capacity and planned pickup time.',reqs:[],
+   tasks:[{packaging:'Euro pallet',l:'1200',w:'800',h:'',qty:'1',weight:'2800',m3:'',ldm:'0,4'}]},
+  {type:'Unloading',company:'',date:'12/12/2026',time:'07:00 - 15:00',reference:'',address:'',note:'The exact unloading time will follow.',reqs:[],
+   tasks:[{packaging:'Euro pallet',l:'1200',w:'800',h:'',qty:'1',weight:'2800',m3:'',ldm:'0,4'}]}];
+ o.d.truckType=['Trailer truck'];o.d.bodyType=['Curtainsider'];
+ S.notes=['Customer ‘Baltijos Prekės UAB’ matched with ID 91.','Delivery city ‘Ljubljana’ added as a new delivery party since no matching company was found in the master data.'];
+ S.corrected=new Set();S.mode='review';S.panel=false;S.panelTab='original';renderForm();
+ const b=document.querySelector('.fc-body');if(b)b.scrollTop=0;
+}
+function panelHtml(){const f=S.file,isImg=/^image\//.test(f.type),isPdf=/pdf/.test(f.type)||/\.pdf$/i.test(f.name);
+ const orig=isPdf?`<iframe src="${S.fileUrl}#toolbar=1&navpanes=0&view=FitH" title="Source document"></iframe>`:isImg?`<div class="imgwrap"><img src="${S.fileUrl}" alt=""></div>`:`<div class="empty">Preview is not available for this file type.</div>`;
+ const e=t=>`<mark class="e">${t}</mark>`;
+ const txt=`Transport Order ${e('Baltijos Prekės UAB')}<br>${e('DE-2612-3054')}<br>Good day, please carry out the following transport.<br>
+  Pickup ${e('12.12.2026')}, ${e('08:00-12:00')}, Praha<br>Delivery ${e('12.12.2026')}, ${e('07:00-15:00')}, <mark class="c">Ljubljana</mark><br>
+  Goods ${e('Steel profiles')}<br>Quantity ${e('1 pal.')} / ${e('2800 kg')}<br>Vehicle ${e('Curtainsider')} semi-trailer, 13.6 m<br>Reference Number to follow<br>
+  Freight price Agreed price 1,120 EUR<br>The exact unloading time will follow. Please confirm capacity and planned pickup time. Thank you.<br>Please confirm at short notice.`;
+ return `<aside class="doc-panel"><div class="dp-h"><div><div class="t">Source document</div><div class="f">${esc(f.name)}</div></div><button data-action="toggle-panel">${ic('x')}</button></div>
+ <div class="seg"><button class="${S.panelTab==='original'?'on':''}" data-action="ptab" data-t="original">Original</button><button class="${S.panelTab==='text'?'on':''}" data-action="ptab" data-t="text">Recognised text</button></div>
+ ${S.panelTab==='original'?`<div class="viewer">${orig}</div>`:`<div class="rtext">${txt}</div><div class="legend"><mark class="c">Please check</mark><mark class="e">Extracted</mark></div>`}</aside>`;
+}
+
+/* ======================= navigation ======================= */
+function goList(){stopExtraction();S.view='list';S.open=null;renderDD();render();}
+function newOrderView(){S.view='form';S.mode='manual';S.order=newOrder();S.entryBanner=true;S.file=null;S.panel=false;S.corrected=new Set();S.open=null;S.highlight=null;render();}
+function save(){
+ const o=S.order,id=S.nextId++;const c=o.customer.replace(/^\[\d+\]\s*/,'').split(',')[0];
+ const a=(o.stops[0].address||'').split(',');S.orders.unshift({id,st:'Undispatched',co:c,org:a.slice(1,3).join(',').trim()});
+ S.counts.all++;S.counts.und++;S.highlight=id;goList();toast(`Order ${id} was created successfully.`);
+}
+function toast(m){const R=document.getElementById('toast-root');
+ R.innerHTML=`<div class="toast"><span class="ic">${ic('check')}</span><span>${m}</span><button class="x" data-action="close-toast">${ic('x')}</button></div>`;
+ clearTimeout(S.tt);S.tt=setTimeout(()=>{R.innerHTML='';S.highlight=null;document.querySelectorAll('tr.new').forEach(r=>r.classList.remove('new'));},3000);}
+function render(){if(S.view==='list'){renderList();}else renderForm();}
+
+/* ======================= events ======================= */
+document.addEventListener('click',e=>{
+ const a=e.target.closest('[data-action]'),act=a&&a.dataset.action;
+ if(S.open&&!e.target.closest('#dd-layer')&&act!=='open'){S.open=null;if(!act){renderForm();return;}}
+ if(!act)return;
+ const i=+a.dataset.i;
+ switch(act){
+  case 'to-list':goList();break;
+  case 'new-order':newOrderView();break;
+  case 'close-entry':S.entryBanner=false;renderForm();break;
+  case 'upload':openUpload();break;
+  case 'pick-file':document.getElementById('file-in').click();break;
+  case 'rm-file':S.upload.file=null;S.upload.err='';renderModal();break;
+  case 'close-upload':S.upload=null;renderModal();break;
+  case 'extract':startExtraction();break;
+  case 'cancel-extract':stopExtraction();S.mode='manual';S.entryBanner=false;S.order=newOrder();renderForm();break;
+  case 'toggle-panel':S.panel=!S.panel;renderForm();break;
+  case 'ptab':S.panelTab=a.dataset.t;renderForm();break;
+  case 'open':{const k=a.dataset.key;S.open=S.open&&S.open.key===k?null:{key:k,q:''};renderForm();break;}
+  case 'pick':{const k=S.open.key,v=a.dataset.val,f=field(k);
+   if(OPTS[f].multi){const arr=[...get(k)];const p=arr.indexOf(v);p>-1?arr.splice(p,1):arr.push(v);set(k,arr);const q=document.querySelector('[data-dd-search]');S.open.q=q?q.value:'';}
+   else{set(k,v);S.open=null;if(f==='type'){/* keep task labels in sync */}}
+   renderForm();break;}
+  case 'close-dd':S.open=null;renderForm();break;
+  case 'chk':S.order.d[a.dataset.k]=!S.order.d[a.dataset.k];renderForm();break;
+  case 'add-stop':S.order.stops.push(newStop(''));renderForm();break;
+  case 'rm-stop':S.order.stops.splice(i,1);renderForm();break;
+  case 'mv':{const s=S.order.stops,j=i+(+a.dataset.d);[s[i],s[j]]=[s[j],s[i]];renderForm();break;}
+  case 'add-task':S.order.stops[i].tasks.push(newTask(S.order.stops[i].type));renderForm();break;
+  case 'req':S.req=i;S.reqSel=[...S.order.stops[i].reqs];renderModal();break;
+  case 'req-tg':{const r=a.dataset.r,p=S.reqSel.indexOf(r);p>-1?S.reqSel.splice(p,1):S.reqSel.push(r);renderModal();break;}
+  case 'req-save':S.order.stops[S.req].reqs=S.reqSel;S.req=null;renderModal();renderForm();break;
+  case 'close-req':S.req=null;renderModal();break;
+  case 'next-issue':{const k=issues()[0];const el=k&&document.querySelector(`.fld-wrap[data-key="${k}"]`);
+   if(el){const b=document.querySelector('.fc-body');b.scrollTo({top:el.getBoundingClientRect().top-b.getBoundingClientRect().top+b.scrollTop-b.clientHeight/2+30,behavior:'smooth'});el.classList.remove('pulse');void el.offsetWidth;el.classList.add('pulse');}break;}
+  case 'save':save();break;
+  case 'close-toast':document.getElementById('toast-root').innerHTML='';break;
+ }
+});
+document.addEventListener('input',e=>{
+ if(e.target.matches('[data-dd-search]')){S.open.q=e.target.value;filterDD(e.target.value);return;}
+ const k=e.target.dataset.input;if(!k)return;set(k,e.target.value);
+ if(field(k)==='note'){const h=e.target.closest('.fld-wrap').querySelector('.helper');if(h)h.textContent=`${e.target.value.length} / 255`;}
+ updateValidation();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.open){S.open=null;renderForm();}else if(S.upload||S.req!=null){S.upload=null;S.req=null;renderModal();}}});
+document.getElementById('file-in').addEventListener('change',e=>{const f=e.target.files[0];if(f&&S.upload)takeFile(f);e.target.value='';});
+addEventListener('resize',placeDD);
+
+renderSidebar();render();
+</script>
+</body>
+</html>

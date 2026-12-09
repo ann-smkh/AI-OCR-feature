@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "dark-glow",
+        "value": "*",
+        "files": [
+          "prototype/index.html"
+        ],
+        "createdAt": "2026-12-09T12:03:46.929Z",
+        "reason": "Claude: 1px focus ring mirrors the existing Cockpit field focus border; 4px pulse is a purposeful locate-the-field cue on a light UI, not decorative glow"
+      }
+    ]
+  }
+}
