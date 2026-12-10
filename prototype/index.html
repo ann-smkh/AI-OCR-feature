@@ -24,7 +24,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .app{display:flex;gap:16px;height:100vh;padding:16px}
 
 /* ---------- Sidebar ---------- */
-.sidebar{width:236px;flex:none;background:rgba(255,255,255,.5);border-radius:24px;padding:22px 14px;display:flex;flex-direction:column;overflow:auto}
+.sidebar{width:256px;flex:none;background:rgba(255,255,255,.5);border-radius:24px;padding:22px 14px;display:flex;flex-direction:column;overflow:auto}
 .logo{display:flex;align-items:center;gap:10px;padding:0 10px 26px;font-size:20px;font-weight:500}
 .logo img{height:32px;width:auto;display:block}
 .company{display:flex;justify-content:space-between;align-items:center;padding:0 10px 30px;font-size:13px;color:#555;line-height:1.4}
@@ -32,6 +32,7 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .nav a{display:flex;align-items:center;gap:10px;padding:10px;border-radius:10px;font-weight:500;color:var(--ink);text-decoration:none;font-size:13.5px}
 .nav a .chev{margin-left:auto;width:14px;height:14px;color:#666}
 .nav .grp{background:#fff;border-radius:14px;padding:4px 6px 8px;margin:4px 0}
+.nav .grp>a:first-child{padding:10px 8px;gap:8px;white-space:nowrap}
 .nav .sub{font-weight:400;padding:7px 10px 7px 22px;position:relative}
 .nav .sub:before{content:"";position:absolute;left:12px;top:12px;width:5px;height:6px;border-left:1.3px solid #555;border-bottom:1.3px solid #555}
 .nav .sub.active{background:#eef0f2}
@@ -46,6 +47,16 @@ svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-widt
 .icon-btn .cnt{position:absolute;top:-8px;right:-6px;background:#c5c8f5;color:#2b2f8f;font-size:11px;font-weight:600;border-radius:9px;padding:2px 4px}
 .user{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600;line-height:1.3}
 .user .av{width:38px;height:38px;border:1px solid var(--line2);border-radius:10px;display:grid;place-items:center;font-weight:500}
+.user-wrap{position:relative;margin-right:-12px}
+button.user{text-align:left;padding:7px 12px 7px 7px;border-radius:14px}
+button.user:hover{background:#f1f2f3}
+button.user[aria-expanded=true]{background:#e1e1e1}
+.user .av{background:#fff}
+.user-menu{position:absolute;top:calc(100% + 4px);right:0;z-index:40;min-width:200px;background:#dbd8d3;border-radius:14px;padding:6px;box-shadow:0 8px 24px rgba(20,30,50,.1)}
+.user-menu[hidden]{display:none}
+.user-menu button{display:flex;align-items:center;gap:9px;width:100%;padding:7px 9px;border-radius:8px;font-size:13.5px;color:#3c3f43;white-space:nowrap;text-align:left}
+.user-menu button:hover,.user-menu button:focus-visible{background:rgba(255,255,255,.45);outline:0}
+.user-menu svg.i{width:16px;height:16px;stroke-width:1.5}
 .view{flex:1;min-height:0;display:flex}
 
 /* ---------- Generic buttons (existing product) ---------- */
@@ -83,8 +94,38 @@ td{padding:14px 16px;border-bottom:1px solid #d9dbde;vertical-align:middle}
 td .cb,th .cb{width:18px;height:18px;border:1px solid #c9ccd1;border-radius:2px;display:inline-block}
 .st{display:inline-flex;align-items:center;gap:8px}
 .st i{width:9px;height:9px;border-radius:50%;display:inline-block}
-td{background:#fff;transition:background .6s ease}
-tr.new td{background:#e8f6ec}
+td{background:#fff}
+tr.faded td{transition:background .6s ease}
+tbody tr:hover td,tbody tr.menu-open td{background:#f0f8fe}
+tr.new td,tbody tr.new:hover td{background:#e8f6ec}
+th.act,td.act{width:44px;padding:0 4px;text-align:center}
+th.act:last-child,td.act:last-child{width:56px;padding-right:16px}
+.row-act{width:36px;height:36px;border-radius:9px;display:inline-grid;place-items:center;color:#3c3f43;vertical-align:middle}
+.row-act:hover,.row-act:focus-visible,.row-act[aria-expanded=true]{background:#dff0fd;outline:0}
+.row-act svg.i{width:18px;height:18px;stroke-width:1.5}
+
+/* row actions menu + tooltip (existing product) */
+#row-menu{position:fixed;z-index:50;min-width:262px;width:max-content;background:#fff;border:1px solid #d9dbde;box-shadow:0 6px 16px rgba(20,30,50,.16)}
+#row-menu[hidden],#tip[hidden]{display:none}
+#row-menu div{white-space:nowrap;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:45px;padding:8px 16px;font-size:14.5px;user-select:none}
+#row-menu div:hover{background:#f7f7f7}
+#row-menu div+div{border-top:1px solid #d9dbde}
+#row-menu svg.i{width:16px;height:16px;stroke-width:1.4}
+#tip{position:fixed;z-index:90;background:#333;color:#fff;font-size:12.5px;line-height:1;padding:8px;border-radius:2px;white-space:nowrap;pointer-events:none;transform:translate(-50%,-100%)}
+#tip:after{content:"";position:absolute;left:50%;top:100%;margin-left:calc(var(--ax,0px) - 5px);border:5px solid transparent;border-top-color:#333;border-bottom:0}
+#tip.below{transform:translate(-50%,0)}
+#tip.below:after{top:auto;bottom:100%;border:5px solid transparent;border-bottom-color:#333;border-top:0}
+/* product controls outside this prototype */
+[data-na]{cursor:pointer}
+.nav a[data-na]:hover{background:rgba(20,30,50,.05)}
+.side-foot [data-na]:hover,.stabs [data-na]:hover,.ftabs [data-na]:hover{color:var(--blue-d)}
+.icon-btn[data-na]:hover{background:#f1f2f3}
+.cb[data-na]:hover{border-color:var(--blue)!important}
+.lfoot .pg [data-na]:hover{background:#e9ecef}
+.search[data-na]:hover{border-color:#9aa0a7}
+.tgl span[data-na]:hover{border-color:#9aa0a7}
+.more-btn{display:grid;place-items:center;width:32px;height:32px;border-radius:9px}
+.more-btn:hover{background:#f1f2f3}
 td .sub2{font-size:12.5px;color:var(--ink2)}
 .lfoot{display:flex;align-items:center;gap:16px;padding:14px 28px;font-size:13.5px;color:var(--ink2)}
 .lfoot .pg{margin-left:auto;display:flex;gap:8px;align-items:center}
@@ -119,8 +160,12 @@ td .sub2{font-size:12.5px;color:var(--ink2)}
 .with-panel .stop-grid,.with-panel .r4{grid-template-columns:repeat(2,minmax(0,1fr))}
 .with-panel .fill{display:none}
 .with-panel .status .l{display:none}
-.with-panel .status{margin-left:8px}
+.with-panel .status{margin-left:2px;font-size:14px}
+.with-panel .fc-title{gap:8px}
+.with-panel .fc-title .pill{padding:0 11px;font-size:13.5px;gap:6px}
+.with-panel .fc-title>span:last-child{margin-left:0!important}
 .fc-title h1{white-space:nowrap}
+.with-panel .fc-title h1{font-size:25px}
 
 
 /* outlined field */
@@ -256,6 +301,23 @@ td .sub2{font-size:12.5px;color:var(--ink2)}
 .btn.pri:hover{background:var(--orange-d)}
 .btn.pri:disabled{background:#f3f4f5;border-color:#f3f4f5;color:#9a9ea4;cursor:default}
 
+/* language modal (existing product) */
+.overlay.plain{background:rgba(0,0,0,.12);backdrop-filter:none;-webkit-backdrop-filter:none}
+.dlg.lang{width:440px;padding:28px 22px 26px}
+.dlg.lang .tile{width:44px;height:44px}
+.dlg.lang .dlg-h h3{font-size:22px;font-weight:700}
+.dlg.lang p.d{font-size:13.5px;margin:16px 0 18px}
+.lang-list{display:flex;flex-direction:column;gap:3px}
+.lang-list button{display:flex;align-items:center;gap:8px;text-align:left;padding:4px 10px;min-height:28px;border-radius:7px;font-size:13.5px;color:#55595e}
+.lang-list button:not([aria-disabled]):hover{background:#f5f5f5}
+.lang-list button[aria-checked=true]{background:#ededed;color:#3c3f43}
+.lang-list button[aria-disabled]{color:#b3b6bb}
+.lang-list svg.i{width:15px;height:15px}
+.dlg.lang .dlg-f{gap:10px;margin-top:26px}
+.dlg.lang .btn{height:42px;padding:0 18px;font-size:13.5px;font-weight:700;color:#0062cc}
+.dlg.lang .btn.save{background:#0062cc;border-color:#0062cc;color:#fff}
+.dlg.lang .btn.save:hover{background:#0053ad}
+
 /* requirements modal (existing product) */
 .dlg.req{width:720px;border-radius:2px;padding:0}
 .req-h{display:flex;justify-content:space-between;align-items:center;padding:26px 36px 8px;font-size:24px}
@@ -317,17 +379,19 @@ mark.c{background:#fde8e8;color:#b3261e;border:1px solid #e49090;border-radius:3
   <aside class="sidebar" id="sidebar"></aside>
   <main class="main">
     <header class="topbar">
-      <h2>Order management</h2>
+      <h2 id="page-title">Order management</h2>
       <div class="right">
-        <div class="icon-btn" data-i="bell"><span class="cnt">99+</span></div>
-        <div class="icon-btn" data-i="help"></div>
-        <div class="user"><div class="av">TU</div><div>Tms-Admin<br>User</div><span data-i="chevD"></span></div>
+        <div class="icon-btn" data-na data-i="bell"><span class="cnt">99+</span></div>
+        <div class="icon-btn" data-na data-i="help"></div>
+        <div class="user-wrap"><button class="user" id="user-btn" data-action="user-menu" aria-haspopup="true" aria-expanded="false"><span class="av">TU</span><span>Tms-Admin<br>User</span><span data-i="chevD"></span></button><div class="user-menu" id="user-menu" hidden></div></div>
       </div>
     </header>
     <div class="view" id="view"></div>
   </main>
 </div>
 <div id="dd-layer"></div>
+<div id="row-menu" role="menu" hidden></div>
+<div id="tip" role="tooltip" hidden></div>
 <div id="modal-root"></div>
 <div id="toast-root"></div>
 <input type="file" id="file-in" accept=".pdf,.jpg,.jpeg,.png,.eml" hidden>
@@ -335,6 +399,10 @@ mark.c{background:#fde8e8;color:#b3261e;border:1px solid #e49090;border-radius:3
 <script>
 /* ======================= icons ======================= */
 const IC={
+ globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+ gear:'<path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.8l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.8l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/>',
+ pencil:'<path d="M21.2 6.8a2.8 2.8 0 0 0-4-4L3.8 16.2 2 22l5.8-1.8z"/><path d="m15 5 4 4"/>',copy:'<rect width="13" height="14" x="8" y="8" rx="1.5"/><path d="M4 17H3V3.5A1.5 1.5 0 0 1 4.5 2H16v2"/>',minusC:'<circle cx="12" cy="12" r="10"/><path d="M7 12h10"/>',
+ logout:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
  chevD:'<path d="m6 9 6 6 6-6"/>',chevU:'<path d="m18 15-6-6-6 6"/>',
  left:'<path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>',up:'<path d="M12 19V5"/><path d="m5 12 7-7 7 7"/>',down:'<path d="M12 5v14"/><path d="m19 12-7 7-7-7"/>',
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
@@ -363,6 +431,52 @@ const IC={
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24">${IC[n]||''}</svg>`;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 document.querySelectorAll('[data-i]').forEach(el=>el.insertAdjacentHTML('beforeend',ic(el.dataset.i)));
+
+/* ======================= i18n =======================
+   English strings are the keys; state always stores the English value, only the display is translated.
+   Group 1 follows the wording of the live German product, group 2 is proposed wording (not seen in the product). */
+const DE={
+ /* 1 — wording from the live product */
+ 'Order management':'Auftragsmanagement','Cards and prices':'Karten und Preise','Toll':'Maut','E-Mobility':'E-Mobilität','Vehicle services':'Fahrzeugservices','Invoices':'Rechnungen',
+ 'Transport management':'Transportmanagement','Planning view':'Dispoplan','Freight exchange':'Frachtbörsen','Resource planner':'Ressourcenplaner','Documents':'Dokumente','Transport participants':'Transportbeteiligte','Configuration':'Konfiguration',
+ 'Data Privacy':'Datenschutz','Imprint':'Impressum',
+ 'Create new order':'Neuen Auftrag anlegen','All':'Alle','Undispatched':'Undisponiert','Dispatched':'Disponiert','In progress':'in Bearbeitung','Invoicing':'Abrechnung','Completed':'Erledigt','Cancelled':'Storniert',
+ 'Search':'Suche','Company':'Firma','Origin address':'Ladeadresse','Driver':'Fahrer','orders':'aufträge','Generate draft for customer invoice':'Vorschau für Kundenrechnung erstellen','Export all':'Alles exportieren',
+ 'Back to Orders':'Zurück zu Aufträge','New order':'Neuer Auftrag','Route optimization':'Routenoptimierung','Stops':'Stopps','Financial indicators':'Finanzindikatoren',
+ 'Customer':'Kunde','Freight payer':'Frachtzahler','Customer reference':'Kundenreferenz','Template':'Vorlage','Select value':'Bitte auswählen',
+ 'Stop information':'Stopp-Informationen','Remove stop':'Stopp entfernen','Stop type':'Stopp-Typ','Loading':'Beladen','Plan date':'Plan-Datum','Plan time':'Plan-Zeit','24 hour clock format':'24-Stunden-Format',
+ 'Reference':'Referenz','Stop address search':'Adresse','Search address':'Adresse suchen','Note':'Bemerkung','Add requirements':'Anforderungen hinzufügen',
+ 'Tasks':'Aufgaben','Packaging &amp; transport goods':'Verpackung &amp; Transportware','Dimensions per unit':'Maße pro Einheiten','Quantity':'Anzahl','units':'Einheiten','Add a task':'Aufgabe hinzufügen','Total stop load':'Anzahl Beladungen','Add a stop':'Stopp hinzufügen',
+ 'Dispatching information':'Dispositionsinformationen','Select from third-party fleet':'Einsatz Fremdfuhrpark','Truck type':'LKW-Typ','Trailer truck':'Sattelzug','Body type':'Aufbauart','Specifications':'Spezifikationen','Truck':'LKW','Co-driver':'Beifahrer','Not selected':'Nicht ausgewählt',
+ 'Trailer required':'Trailer erforderlich','Driver required':'Fahrer erforderlich','Driver approval required':'Fahrerbestätigung erforderlich','Co-driver required':'Beifahrer erforderlich','Truck radius search':'Lkw-Umkreissuche',
+ 'Cancel':'Abbrechen','Save order':'Auftrag speichern',
+ /* 2 — proposed wording: existing product, but not visible on the reference screens */
+ 'Unloading':'Entladen','Unloading/Loading':'Entladen/Beladen','Total stop unload':'Anzahl Entladungen','Weight':'Gewicht','Cubical meters':'Kubikmeter','Loading meters':'Lademeter',
+ 'This is a mandatory field.':'Dies ist ein Pflichtfeld.','No results':'Keine Ergebnisse','Add new':'Neu hinzufügen','Cargo space info not available':'Keine Laderauminformationen verfügbar','Save':'Speichern',
+ 'Euro pallet':'Europalette','Industrial pallet':'Industriepalette','Box':'Kiste','New delivery party':'Neuer Empfänger',
+ 'Rigid truck':'Motorwagen','Swap body truck':'Wechselbrücken-LKW','Truck <= 12 t':'LKW <= 12 t','Truck <= 7.5 t':'LKW <= 7,5 t','Truck <= 3.5 t':'LKW <= 3,5 t',
+ '20 ft container':'20-Fuß-Container','40 ft container':'40-Fuß-Container','45 ft container':'45-Fuß-Container','Belt trailer':'Bandauflieger','Box truck':'Kofferaufbau','Car transporter':'Autotransporter','Refrigerated':'Kühlaufbau',
+ '2nd driver':'2. Fahrer','Anti slip mats':'Antirutschmatten','Back tipper':'Hinterkipper','Customs seal ring':'Zollplombenring',
+ 'German-speaking drivers':'Deutschsprachige Fahrer','Loading and unloading by driver':'Be- und Entladung durch Fahrer','Loading and unloading with lifting platform':'Be- und Entladung mit Hebebühne','Rear loading and unloading':'Heckbe- und -entladung','Side loading and unloading':'Seitliche Be- und Entladung','Telephone booking necessary':'Telefonische Anmeldung erforderlich','Time slot booking necessary':'Zeitfensterbuchung erforderlich','3.5 tons truck only':'Nur 3,5-t-LKW',
+ 'Not part of this prototype':'Nicht Teil dieses Prototyps','More actions':'Weitere Aktionen','Duplicate':'Duplizieren','Open and edit':'Öffnen und bearbeiten','Cancel order':'Auftrag stornieren','Search vehicle on freight exchange':'Fahrzeug in Frachtbörse suchen','Offer order on freight exchange':'Auftrag in Frachtbörse anbieten',
+ 'Language':'Sprache','Personal settings':'Persönliche Einstellungen','Logout':'Abmelden','Choose your preferred language for the DKV Cockpit Portal. You can change this setting anytime later.':'Wählen Sie Ihre bevorzugte Sprache für das DKV Cockpit Portal. Sie können diese Einstellung später jederzeit ändern.',
+ /* 2 — proposed wording: new AI OCR flow */
+ 'Got this order as a PDF, photo or email?':'Liegt Ihnen dieser Auftrag als PDF, Foto oder E-Mail vor?','Upload the document and the AI will prefill the order for you. You can change every field before saving.':'Laden Sie das Dokument hoch und die KI füllt den Auftrag für Sie vor. Sie können jedes Feld vor dem Speichern ändern.',
+ 'Create from document':'Aus Dokument anlegen','Fill in manually':'Manuell ausfüllen','Source document':'Quelldokument',
+ 'Review the form and complete the highlighted fields before creating the order.':'Prüfen Sie das Formular und ergänzen Sie die markierten Felder, bevor Sie den Auftrag anlegen.',
+ 'All fields reviewed – ready to create the order':'Alle Felder geprüft – der Auftrag kann angelegt werden','All values were taken from the document.':'Alle Werte wurden aus dem Dokument übernommen.',
+ 'Create order from document':'Auftrag aus Dokument anlegen','Upload a transport order (PDF, photo or email). The AI extracts customer, stops, dates and freight – you review and confirm.':'Laden Sie einen Transportauftrag hoch (PDF, Foto oder E-Mail). Die KI liest Kunde, Stopps, Termine und Fracht aus – Sie prüfen und bestätigen.',
+ 'Click to upload':'Zum Hochladen klicken','or drag a transport order here':'oder Transportauftrag hierher ziehen','PDF, JPG, PNG, email (.eml) · max. 10 MB':'PDF, JPG, PNG, E-Mail (.eml) · max. 10 MB','ready':'bereit',
+ 'Nothing is saved until you create the order. The document is then attached to it.':'Es wird nichts gespeichert, bis Sie den Auftrag anlegen. Das Dokument wird ihm dann angehängt.','Extract order data':'Auftragsdaten auslesen',
+ 'File type not supported – use PDF, JPG, PNG or .eml':'Dateityp nicht unterstützt – verwenden Sie PDF, JPG, PNG oder .eml','file is larger than 10 MB':'Datei ist größer als 10 MB',
+ 'Extracting order data':'Auftragsdaten werden ausgelesen','s elapsed':'s vergangen','Running …':'Läuft …','Nothing is saved until you review it. You can change every field.':'Es wird nichts gespeichert, bis Sie alles geprüft haben. Sie können jedes Feld ändern.','Cancel &amp; fill in manually':'Abbrechen &amp; manuell ausfüllen',
+ 'Reading the document':'Dokument wird gelesen','1 page read':'1 Seite gelesen','Recognising order details':'Auftragsdetails werden erkannt','Baltijos Prekės UAB · Curtainsider 13.6 m':'Baltijos Prekės UAB · Curtainsider 13,6 m','Detecting stops, dates & times':'Stopps, Termine & Zeiten werden erkannt','2 stops · 12.12.2026':'2 Stopps · 12.12.2026','Detecting tasks':'Aufgaben werden erkannt','1 Euro pallet · 2,800 kg':'1 Europalette · 2.800 kg','Matching customers & addresses':'Kunden & Adressen werden abgeglichen','Orbit address book':'Orbit-Adressbuch',
+ 'Preview is not available for this file type.':'Für diesen Dateityp ist keine Vorschau verfügbar.','Recognised text':'Erkannter Text','Please check':'Bitte prüfen','Extracted':'Ausgelesen'
+};
+const LANGS=[['en','EN - English'],['cs','CS - Čeština'],['da','DA - Dansk'],['de','DE - Deutsch'],['es','ES - Español'],['fr','FR - Français'],['hr','HR - Hrvatski'],['it','IT - Italiano']];
+let LANG='en';try{if(localStorage.getItem('lang')==='de')LANG='de';}catch(e){}
+const tr=k=>LANG==='de'&&Object.hasOwn(DE,k)?DE[k]:k;
+const L2=(en,de)=>LANG==='de'?de:en;
 
 /* ======================= master data ======================= */
 const CUSTOMERS=['[1] Atlas Logistik GmbH, Hamburg','[7] Lemberg_1 (Customer) - PLN, Lviv','[10] CUS, Lviv','[14] Toys Gmb, Duisburg','[23] Müller Transporte AG, Berlin','[35] Rheintal Papierwerke AG, Mannheim','[91] Baltijos Prekės UAB, Vilnius'];
@@ -394,16 +508,33 @@ const OPTS={
 const REQS=['German-speaking drivers','Loading and unloading by driver','Loading and unloading with lifting platform','Rear loading and unloading','Side loading and unloading','Telephone booking necessary','Time slot booking necessary','3.5 tons truck only'];
 
 /* ======================= state ======================= */
-const S={view:'list',orders:[
- {id:1403,st:'Undispatched',dr:'Liubomyr ATester'},{id:1559,st:'Undispatched'},{id:1402,st:'Dispatched',dr:'Liubomyr ATester'},
- {id:1308,st:'In progress'},{id:1441,st:'In progress',dr:'Sherlock Holmes'},{id:1330,st:'In progress',dr:'Test Renner1783702266250'},
- {id:1316,st:'Invoicing',dr:'Sherlock Holmes'},{id:1317,st:'Invoicing'},{id:1290,st:'Completed',dr:'Sherlock Holmes'},{id:1288,st:'Completed'},{id:1275,st:'Cancelled'}],
+const S={view:'list',orders:[],
  counts:{all:324,und:170},nextId:1560};
 const STC={'Undispatched':'#d81f26','Dispatched':'#b9bcc1','In progress':'#2f7fd1','Invoicing':'#f08a00','Completed':'#1fa64a','Cancelled':'#8a8f96'};
 const newTask=t=>({packaging:'',l:'',w:'',h:'',qty:t==='Loading'?'1':'0',weight:'',m3:'',ldm:''});
 const newStop=t=>({type:t,company:'',date:'',time:'',reference:'',address:'',note:'',reqs:[],tasks:[newTask(t)]});
 const newOrder=()=>({customer:'',freightPayer:'',reference:'',template:'',stops:[newStop('Loading'),newStop('Unloading')],
  d:{truckType:['Trailer truck'],bodyType:[],specs:[],truck:'',trailer:'',driver:'',codriver:'',trailerReq:true,driverReq:true,approval:true,codriverReq:true}});
+
+/* seed orders: [id, status, customer, reference, [company, address, date, time, note], [same for unloading], [packaging,l,w,h,qty,kg,m³,ldm], truck type, body types, truck, trailer, driver] */
+S.orders=[
+ [1403,'Undispatched',4,'MT-4471-26',[1,4,'24/11/2026','08:00 - 10:00','Report to gate 2 on arrival.'],[4,7,'25/11/2026','07:00 - 12:00',''],['Euro pallet','1200','800','1450','18','7200','25,06','7,2'],'Trailer truck',['Curtainsider'],'DD-88-87','MF DM 115','Liubomyr ATester'],
+ [1559,'Undispatched',5,'RP-20918',[2,6,'26/11/2026','06:00 - 09:00',''],[3,7,'26/11/2026','15:00 - 18:00','Unloading by appointment only.'],['Industrial pallet','1200','1000','1600','12','9600','23,04','6'],'Trailer truck',['Box truck'],'','',''],
+ [1402,'Dispatched',4,'MT-4468-26',[1,5,'23/11/2026','10:00 - 12:00',''],[0,0,'24/11/2026','08:00 - 14:00',''],['Euro pallet','1200','800','1200','33','14850','38,02','13,6'],'Trailer truck',['Curtainsider'],'AA-9CCC','MF DM 115','Liubomyr ATester'],
+ [1308,'In progress',0,'AL-77120',[4,7,'20/11/2026','07:00 - 09:00',''],[1,4,'20/11/2026','16:00 - 18:00',''],['Box','600','400','400','64','1280','6,14','1,9'],'Rigid truck',['Box truck'],'DD-87-88','',''],
+ [1441,'In progress',6,'DE-2611-2987',[0,1,'19/11/2026','08:00 - 12:00','Please confirm pickup time.'],[2,6,'20/11/2026','07:00 - 15:00',''],['Euro pallet','1200','800','1500','20','8400','28,8','8'],'Trailer truck',['Curtainsider'],'DD-88-87','MF DM 115','Sherlock Holmes'],
+ [1330,'In progress',3,'TOY-3302',[3,7,'18/11/2026','09:00 - 11:00',''],[1,5,'19/11/2026','08:00 - 10:00',''],['Box','800','600','600','40','1600','11,52','3,4'],'Rigid truck',['Box truck'],'DD-87-88','','Test Renner1783702266250'],
+ [1316,'Invoicing',5,'RP-20744',[2,6,'11/11/2026','06:00 - 10:00',''],[0,0,'12/11/2026','08:00 - 16:00',''],['Industrial pallet','1200','1000','1400','24','21600','40,32','12'],'Trailer truck',['Curtainsider'],'DD-88-87','MF DM 115','Sherlock Holmes'],
+ [1317,'Invoicing',0,'AL-76985',[4,5,'10/11/2026','12:00 - 14:00',''],[3,7,'11/11/2026','07:00 - 11:00',''],['Euro pallet','1200','800','1000','10','3100','9,6','4'],'Swap body truck',['Box truck'],'AA-9CCC','',''],
+ [1290,'Completed',6,'DE-2610-2711',[0,0,'28/10/2026','08:00 - 12:00',''],[1,4,'29/10/2026','07:00 - 15:00',''],['Euro pallet','1200','800','1300','16','6400','19,97','6,4'],'Trailer truck',['Curtainsider'],'DD-88-87','MF DM 115','Sherlock Holmes'],
+ [1288,'Completed',4,'MT-4390-26',[1,4,'27/10/2026','10:00 - 13:00',''],[0,1,'28/10/2026','08:00 - 12:00',''],['Industrial pallet','1200','1000','1500','8','5200','14,4','4'],'Trailer truck',['Curtainsider'],'AA-9CCC','MF DM 115',''],
+ [1275,'Cancelled',3,'TOY-3187',[3,7,'21/10/2026','09:00 - 12:00',''],[2,6,'22/10/2026','08:00 - 12:00',''],['Box','600','400','400','90','2250','8,64','2,7'],'Rigid truck',['Box truck'],'','','']
+].map(([id,st,c,reference,a,b,k,tt,bt,truck,trailer,driver])=>{
+ const stop=(type,[co,ad,date,time,note])=>({type,company:COMPANIES[co],date,time,reference:'',address:ADDRESSES[ad].v,note,reqs:[],tasks:[Object.fromEntries(['packaging','l','w','h','qty','weight','m3','ldm'].map((f,n)=>[f,k[n]]))]});
+ return {id,st,data:{...newOrder(),customer:CUSTOMERS[c],freightPayer:CUSTOMERS[c],reference,stops:[stop('Loading',a),stop('Unloading',b)],d:{...newOrder().d,truckType:[tt],bodyType:bt,truck,trailer,driver}}};});
+/* list columns derived from the order itself */
+const rowInfo=o=>{const s0=o.data.stops[0],p=(s0.address||'').split(',').slice(0,-1);
+ return {co:s0.company||o.data.customer.replace(/^\[\d+\]\s*/,'').split(',')[0],org:p.slice(-2).join(',').trim(),dr:o.data.d.driver};};
 
 function ref(key){const p=key.split('.');let o=S.order,i=0;
  if(p[0]==='s'){o=o.stops[+p[1]];i=2;if(p[2]==='t'){o=o.tasks[+p[3]];i=4;}}else if(p[0]==='d'){o=o.d;i=1;}
@@ -415,101 +546,123 @@ const isEmpty=v=>Array.isArray(v)?!v.length:!String(v??'').trim();
 
 /* ======================= sidebar / list ======================= */
 function renderSidebar(){
- const g=(i,t,c)=>`<a href="#">${ic(i)}${t}${c?ic('chevD','chev'):''}</a>`;
+ const g=(i,t,c)=>`<a href="#" data-na>${ic(i)}${tr(t)}${c?ic('chevD','chev'):''}</a>`;
  document.getElementById('sidebar').innerHTML=`
  <div class="logo"><img src="assets/dkv-logo.webp" alt="DKV">Cockpit</div>
- <div class="company"><div>TRANS LOGRONO SA<br><strong>0000133337</strong></div>${ic('chevD')}</div>
+ <div class="company" data-na><div>TRANS LOGRONO SA<br><strong>0000133337</strong></div>${ic('chevD')}</div>
  <nav class="nav">${g('card','Cards and prices',1)}${g('flag','Toll',1)}${g('zap','E-Mobility',1)}${g('wrench','Vehicle services')}${g('doc','Invoices')}${g('chart','Analytics',1)}
- <div class="grp"><a href="#">${ic('truck')}<b style="font-weight:600">Transport management</b>${ic('chevU','chev')}</a>
- ${['Order management','Planning view','Track & Trace','Freight exchange','Resource planner','Invoices','Documents','Transport participants','Configuration'].map((t,i)=>`<a href="#" class="sub ${i?'':'active'}" ${i?'':'data-action="to-list"'}>${t}</a>`).join('')}</div></nav>
- <div class="side-foot"><span>Start Tour</span><span>Data Privacy</span><span>Imprint</span></div>`;
+ <div class="grp"><a href="#" data-na>${ic('truck')}<b style="font-weight:600">${tr('Transport management')}</b>${ic('chevU','chev')}</a>
+ ${['Order management','Planning view','Track & Trace','Freight exchange','Resource planner','Invoices','Documents','Transport participants','Configuration'].map((t,i)=>`<a href="#" class="sub ${i?'':'active'}" ${i?'data-na':'data-action="to-list"'}>${tr(t)}</a>`).join('')}</div></nav>
+ <div class="side-foot"><span data-na>Start Tour</span><span data-na>${tr('Data Privacy')}</span><span data-na>${tr('Imprint')}</span></div>`;
 }
 function renderList(){
- const tab=(t,c,n,act)=>`<div class="${act?'act':''}">${c?`<i class="dot" style="background:${c}"></i>`:''}${t}${n?` <span style="color:#444">${ic('warnT')}</span><sup>${n}</sup>`:''}</div>`;
- const rows=S.orders.map(o=>`<tr class="${o.id===S.highlight?'new':''}"><td><span class="cb"></span></td><td>${o.id}</td>
-  <td><span class="st"><i style="background:${STC[o.st]}"></i>${o.st}</span></td>
-  <td>${o.co?`${esc(o.co)}<div class="sub2">${esc(o.org)}</div>`:''}</td><td>${esc(o.dr||'')}</td><td style="text-align:right;color:#555">${ic('more')}</td></tr>`).join('');
+ const tab=(t,c,n,act)=>`<div ${act?'class="act"':'data-na'}>${c?`<i class="dot" style="background:${c}"></i>`:''}${tr(t)}${n?` <span style="color:#444">${ic('warnT')}</span><sup>${n}</sup>`:''}</div>`;
+ const rows=S.orders.map(o=>{const x=rowInfo(o);return `<tr class="${o.id===S.highlight?'new':''}"><td><span class="cb" data-na></span></td><td>${o.id}</td>
+  <td><span class="st"><i style="background:${STC[o.st]}"></i>${tr(o.st)}</span></td>
+  <td>${esc(x.co)}<div class="sub2">${esc(x.org)}</div></td><td>${esc(x.dr)}</td><td class="act"><button class="row-act" data-action="dup" data-id="${o.id}" data-tip="${tr('Duplicate')}" aria-label="${tr('Duplicate')}">${ic('copy')}</button></td>
+  <td class="act"><button class="row-act" data-action="row-menu" data-id="${o.id}" data-tip="${tr('More actions')}" aria-label="${tr('More actions')}" aria-haspopup="menu" aria-expanded="false">${ic('more')}</button></td></tr>`}).join('');
  document.getElementById('view').innerHTML=`<section class="list-card">
-  <div class="list-head"><button class="pill o-out" data-action="new-order" style="height:42px;padding:0 24px;font-size:16px">${ic('plus')}Create new order</button></div>
+  <div class="list-head"><button class="pill o-out" data-action="new-order" style="height:42px;padding:0 24px;font-size:16px">${ic('plus')}${tr('Create new order')}</button></div>
   <div class="stabs">${tab('All','',S.counts.all,1)}${tab('Undispatched',STC['Undispatched'],S.counts.und)}${tab('Dispatched',STC['Dispatched'],130)}${tab('In progress',STC['In progress'],24)}${tab('Invoicing',STC['Invoicing'])}${tab('Completed',STC['Completed'])}${tab('Cancelled')}</div>
-  <div class="list-body"><div class="ltools"><button class="pill">${ic('filter')}Filter</button><div class="search"><span>Search</span>${ic('x')}${ic('search')}</div>
-   <button class="pill">${ic('cal')}01/06/2026 - 30/11/2026</button><button class="pill" style="margin-left:auto">${ic('sliders')}driver</button></div>
-  <div class="table-wrap"><table><thead><tr><th style="width:56px"><span class="cb"></span></th><th>ID</th><th>Status</th><th>Company<div style="font-size:12px;font-weight:400">Origin address</div></th><th>Driver</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
-  <div class="lfoot">Rows 1-30 of ${S.counts.all+187}<div class="pg"><span>‹</span><span class="on">1</span><span>2</span><span>3</span><span>…</span><span>18</span><span>›</span></div></div></div>
-  <div class="lbottom">${S.counts.all+187} orders <button class="pill" disabled>${ic('doc')}Generate draft for customer invoice</button><button class="pill">${ic('export')}Export all</button></div>
+  <div class="list-body"><div class="ltools"><button class="pill" data-na>${ic('filter')}Filter</button><div class="search" data-na><span>${tr('Search')}</span>${ic('x')}${ic('search')}</div>
+   <button class="pill" data-na>${ic('cal')}01/06/2026 - 30/11/2026</button><button class="pill" data-na style="margin-left:auto">${ic('sliders')}driver</button></div>
+  <div class="table-wrap"><table><thead><tr><th style="width:56px"><span class="cb" data-na></span></th><th>ID</th><th>Status</th><th>${tr('Company')}<div style="font-size:12px;font-weight:400">${tr('Origin address')}</div></th><th>${tr('Driver')}</th><th class="act"></th><th class="act"></th></tr></thead><tbody>${rows}</tbody></table></div>
+  <div class="lfoot">${L2('Rows 1-30 of','Zeilen 1-30 von')} ${S.counts.all+187}<div class="pg"><span data-na>‹</span><span class="on">1</span><span data-na>2</span><span data-na>3</span><span>…</span><span data-na>18</span><span data-na>›</span></div></div></div>
+  <div class="lbottom">${S.counts.all+187} ${tr('orders')} <button class="pill" disabled>${ic('doc')}${tr('Generate draft for customer invoice')}</button><button class="pill" data-na>${ic('export')}${tr('Export all')}</button></div>
  </section>`;
 }
+
+/* ---------- row actions ---------- */
+const ROW_ACTIONS=[['Open and edit','pencil'],['Cancel order','minusC'],['Search vehicle on freight exchange'],['Offer order on freight exchange']]; // shown only; a click explains they are not part of the prototype
+function closeRowMenu(){document.getElementById('row-menu').hidden=true;
+ document.querySelectorAll('.row-act[aria-expanded=true]').forEach(b=>{b.setAttribute('aria-expanded',false);b.closest('tr').classList.remove('menu-open');});}
+function openRowMenu(btn){const M=document.getElementById('row-menu');hideTip();
+ M.innerHTML=ROW_ACTIONS.map(([t,i])=>`<div role="menuitem" data-na>${tr(t)}${i?ic(i):''}</div>`).join('');M.hidden=false;
+ btn.setAttribute('aria-expanded',true);btn.closest('tr').classList.add('menu-open');
+ const r=btn.getBoundingClientRect(),h=M.offsetHeight;
+ M.style.left=Math.max(8,r.right-M.offsetWidth)+'px';M.style.top=(r.bottom+4+h<=innerHeight-8?r.bottom+4:Math.max(8,r.top-h-4))+'px';}
+/* opens the New order form prefilled with a full copy of the source order; nothing is created until Save */
+function duplicate(id){const src=S.orders.find(o=>o.id===id);newOrderView(structuredClone(src.data));}
+function showTip(el,text){if(!text&&el.getAttribute('aria-expanded')==='true')return;const T=document.getElementById('tip'),r=el.getBoundingClientRect();
+ T.textContent=text||el.dataset.tip;T.hidden=false;const w=T.offsetWidth/2,c=r.left+r.width/2,x=Math.max(w+6,Math.min(innerWidth-w-6,c)),below=r.top-6-T.offsetHeight<4;
+ T.classList.toggle('below',below);T.style.setProperty('--ax',(c-x)+'px');T.style.left=x+'px';T.style.top=(below?r.bottom+6:r.top-6)+'px';}
+function hideTip(){document.getElementById('tip').hidden=true;S.naEl=null;clearTimeout(S.naT);}
+/* controls marked data-na belong to the product but not to this prototype: a click only explains that */
+document.addEventListener('click',e=>{const el=e.target.closest('[data-na]');if(!el)return;e.preventDefault();e.stopPropagation();
+ if(!el.closest('#user-menu'))userMenu(false);if(!el.closest('#row-menu'))closeRowMenu();
+ if(S.open&&!el.closest('#dd-layer')){S.open=null;renderDD();document.querySelectorAll('.fld-wrap.open').forEach(w=>{w.classList.remove('open');w.querySelector('.chev').innerHTML=IC.chevD;});}
+ hideTip();showTip(el,tr('Not part of this prototype'));S.naEl=el;S.naT=setTimeout(hideTip,2500);},true);
 
 /* ======================= form ======================= */
 function fld(key,label,o={}){
  const val=get(key),f=field(key),spec=OPTS[f],open=S.open&&S.open.key===key;
  let inner;
- if(o.kind==='input'){inner=`${o.pre?`<span class="pre">${o.pre}</span>`:''}${o.icon?ic(o.icon):''}<input data-input="${key}" value="${esc(val)}" placeholder="${o.ph||''}">${o.suf?`<span class="suf">${o.suf}</span>`:''}`;}
+ if(o.kind==='input'){inner=`${o.pre?`<span class="pre">${o.pre}</span>`:''}${o.icon?ic(o.icon):''}<input data-input="${key}" value="${esc(val)}" placeholder="${tr(o.ph||'')}">${o.suf?`<span class="suf">${tr(o.suf)}</span>`:''}`;}
  else if(o.kind==='ta'){inner=`<textarea data-input="${key}" maxlength="255">${esc(val)}</textarea>`;}
- else{const disp=Array.isArray(val)?val.join(', '):(spec&&spec.list.find(x=>x.v===val&&x.l)?.l)||val;
-  inner=`${o.icon?ic(o.icon):''}<span class="v ${disp?'':'ph'}">${esc(disp||o.ph||'Select value')}</span>${ic(open?'chevU':'chevD','chev')}`;}
+ else{const disp=Array.isArray(val)?val.map(tr).join(', '):tr((spec&&spec.list.find(x=>x.v===val&&x.l)?.l)||val);
+  inner=`${o.icon?ic(o.icon):''}<span class="v ${disp?'':'ph'}">${esc(disp||tr(o.ph||'Select value'))}</span>${ic(open?'chevU':'chevD','chev')}`;}
  const click=!o.kind?`data-action="open" data-key="${key}"`:'';
  return `<div class="fld-wrap ${open?'open':''} ${o.kind==='ta'?'ta':''}" data-key="${key}">
-  <fieldset class="fld ${o.kind?'':'click'}" ${click}>${label?`<legend>${label}${o.opt?' (optional)':''}</legend>`:''}${inner}</fieldset>
-  ${o.helper?`<div class="helper ${o.kind==='ta'?'r':''}">${o.helper}</div>`:''}</div>`;
+  <fieldset class="fld ${o.kind?'':'click'}" ${click}>${label?`<legend>${tr(label)}${o.opt?' (optional)':''}</legend>`:''}${inner}</fieldset>
+  ${o.helper?`<div class="helper ${o.kind==='ta'?'r':''}">${tr(o.helper)}</div>`:''}</div>`;
 }
 function stopHtml(s,i){
  const n=S.order.stops.length,k=`s.${i}`,unload=s.type==='Unloading';
  const tot=s.tasks.reduce((a,t)=>({q:a.q+(+t.qty||0),w:a.w+(+t.weight||0),m:a.m+(+t.m3||0),l:a.l+(+String(t.ldm).replace(',','.')||0)}),{q:0,w:0,m:0,l:0});
  const fmt=v=>v.toFixed(2).replace('.',',');
- const tasks=s.tasks.map((t,j)=>{const tk=`${k}.t.${j}`;return `<div class="trow"><span class="lbl">${esc(s.type||'Loading')}</span><span>#${j+1}</span>
+ const tasks=s.tasks.map((t,j)=>{const tk=`${k}.t.${j}`;return `<div class="trow"><span class="lbl">${esc(tr(s.type||'Loading'))}</span><span>#${j+1}</span>
    ${fld(tk+'.packaging','Packaging &amp; transport goods')}
    ${fld(tk+'.l','Dimensions per unit',{kind:'input',pre:'L:',suf:'mm',ph:'0'})}${fld(tk+'.w','',{kind:'input',pre:'W:',suf:'mm',ph:'0'})}${fld(tk+'.h','',{kind:'input',pre:'H:',suf:'mm',ph:'0'})}
    ${fld(tk+'.qty','Quantity',{kind:'input',suf:'units',ph:'0'})}${fld(tk+'.weight','Weight',{kind:'input',suf:'kg',ph:'0'})}
    ${fld(tk+'.m3','Cubical meters',{kind:'input',suf:'m³',ph:'0,00'})}${fld(tk+'.ldm','Loading meters',{kind:'input',suf:'m',ph:'0,00'})}</div>`}).join('');
  return `<div class="stop"><div class="arrows">${i>0?`<button class="round" data-action="mv" data-i="${i}" data-d="-1">${ic('up')}</button>`:''}${i<n-1?`<button class="round" data-action="mv" data-i="${i}" data-d="1">${ic('down')}</button>`:''}</div>
- <div class="stop-card"><div class="stop-head"><span class="num">${i+1}</span><h3>Stop information</h3><button class="rm" data-action="rm-stop" data-i="${i}" ${n<=2?'disabled':''}>${ic('trash')}Remove stop</button></div>
+ <div class="stop-card"><div class="stop-head"><span class="num">${i+1}</span><h3>${tr('Stop information')}</h3><button class="rm" data-action="rm-stop" data-i="${i}" ${n<=2?'disabled':''}>${ic('trash')}${tr('Remove stop')}</button></div>
  <div class="stop-body"><div class="stop-grid">
   ${fld(k+'.type','Stop type')}${fld(k+'.company','Company',{opt:1})}
   ${fld(k+'.date','Plan date',{kind:'input',icon:'cal',ph:'DD/MM/YYYY',helper:'DD/MM/YYYY'})}${fld(k+'.time','Plan time',{kind:'input',icon:'clock',ph:'00:00 - 00:00',helper:'24 hour clock format'})}
   ${fld(k+'.reference','Reference',{kind:'input',opt:1})}${fld(k+'.address','Stop address search',{icon:'search',ph:'Search address'})}<div class="fill"></div><div class="fill"></div>
   ${fld(k+'.note','Note',{kind:'ta',opt:1,helper:`${s.note.length} / 255`})}
  </div>
- <div class="add-req"><button class="pill" data-action="req" data-i="${i}">${ic('plus')}Add requirements${s.reqs.length?` (${s.reqs.length})`:''}</button></div>
- <div class="tasks"><h4>Tasks</h4>${tasks}
-  <div class="ttot"><div class="k"><button class="addtask" data-action="add-task" data-i="${i}">${ic('plusC')}Add a task</button><span>Total stop ${unload?'unload':'load'}:</span></div>
-  <span>${tot.q} units</span><span>${tot.w} kg</span><span>${fmt(tot.m)} m³</span><span>${fmt(tot.l)} m</span></div></div>
+ <div class="add-req"><button class="pill" data-action="req" data-i="${i}">${ic('plus')}${tr('Add requirements')}${s.reqs.length?` (${s.reqs.length})`:''}</button></div>
+ <div class="tasks"><h4>${tr('Tasks')}</h4>${tasks}
+  <div class="ttot"><div class="k"><button class="addtask" data-action="add-task" data-i="${i}">${ic('plusC')}${tr('Add a task')}</button><span>${tr(unload?'Total stop unload':'Total stop load')}:</span></div>
+  <span>${tot.q} ${tr('units')}</span><span>${tot.w} kg</span><span>${fmt(tot.m)} m³</span><span>${fmt(tot.l)} m</span></div></div>
  </div></div></div>`;
 }
 function bannerHtml(){
  if(S.mode==='manual')return S.entryBanner?`<div class="banner info"><button class="x" data-action="close-entry">${ic('x')}</button>
-  <div class="t">Got this order as a PDF, photo or email?</div><div>Upload the document and the AI will prefill the order for you. You can change every field before saving.</div>
-  <div class="acts"><button class="tonal" data-action="upload">Create from document</button><button class="txt" data-action="close-entry">Fill in manually</button></div></div>`:'';
+  <div class="t">${tr('Got this order as a PDF, photo or email?')}</div><div>${tr('Upload the document and the AI will prefill the order for you. You can change every field before saving.')}</div>
+  <div class="acts"><button class="tonal" data-action="upload">${tr('Create from document')}</button><button class="txt" data-action="close-entry">${tr('Fill in manually')}</button></div></div>`:'';
  const iss=issues(),n=iss.length;
- if(n)return `<div class="banner warn"><div class="t" data-action="next-issue">${n} field${n>1?'s need':' needs'} your attention</div>
-  <div>Review the form and complete the highlighted fields before creating the order.</div></div>`;
+ if(n)return `<div class="banner warn"><div class="t" data-action="next-issue">${L2(`${n} field${n>1?'s need':' needs'} your attention`,`${n} ${n>1?'Felder erfordern':'Feld erfordert'} Ihre Aufmerksamkeit`)}</div>
+  <div>${tr('Review the form and complete the highlighted fields before creating the order.')}</div></div>`;
  const c=S.corrected.size;
- return `<div class="banner ok"><div class="t">All fields reviewed – ready to create the order</div><div>${c?`You corrected ${c} value${c>1?'s':''}.`:'All values were taken from the document.'}</div></div>`;
+ return `<div class="banner ok"><div class="t">${tr('All fields reviewed – ready to create the order')}</div><div>${c?L2(`You corrected ${c} value${c>1?'s':''}.`,`Sie haben ${c} ${c>1?'Werte':'Wert'} korrigiert.`):tr('All values were taken from the document.')}</div></div>`;
 }
 function renderForm(){
  const body=document.querySelector('.fc-body'),st=body?body.scrollTop:0;
  const ai=S.mode==='review',ex=S.mode==='extracting',o=S.order,d=o.d;
- const chk=(k,t)=>`<div class="chk ${d[k]?'on':''}" data-action="chk" data-k="${k}"><span class="bx">${d[k]?ic('check'):''}</span>${t}</div>`;
- const docBtn=ai?`<button class="pill doc ${S.panel?'sel':''}" data-action="toggle-panel">${ic('file')}Source document</button>`
-   :`<button class="pill o-out" data-action="upload">${ic('upload')}Create from document</button>`;
+ const chk=(k,t)=>`<div class="chk ${d[k]?'on':''}" data-action="chk" data-k="${k}"><span class="bx">${d[k]?ic('check'):''}</span>${tr(t)}</div>`;
+ const docBtn=ai?`<button class="pill doc ${S.panel?'sel':''}" data-action="toggle-panel">${ic('file')}${tr('Source document')}</button>`
+   :S.isCopy?'':`<button class="pill o-out" data-action="upload">${ic('upload')}${tr('Create from document')}</button>`;
  const content=ex?extractHtml():`
   <div class="fc-body"><div id="status-banner">${bannerHtml()}</div>
    <div class="top-row">${fld('customer','Customer',{ph:'Select value'})}${fld('freightPayer','Freight payer')}${fld('reference','Customer reference',{kind:'input',opt:1})}<div class="tmpl">${fld('template','Template')}</div></div>
    ${o.stops.map((s,i)=>stopHtml(s,i)+(i<o.stops.length-1?'':'')).join('')}
-   <div class="add-stop"><button class="pill o-out" data-action="add-stop">${ic('plus')}Add a stop</button></div>
-   <div class="disp"><div class="disp-head">Dispatching information</div><div class="disp-body">
-    <div class="tgl"><span></span>Select from third-party fleet</div>
+   <div class="add-stop"><button class="pill o-out" data-action="add-stop">${ic('plus')}${tr('Add a stop')}</button></div>
+   <div class="disp"><div class="disp-head">${tr('Dispatching information')}</div><div class="disp-body">
+    <div class="tgl"><span data-na></span>${tr('Select from third-party fleet')}</div>
     <div class="row r4">${fld('d.truckType','Truck type')}${fld('d.bodyType','Body type',{opt:1})}${fld('d.specs','Specifications',{opt:1})}<div class="fill"></div>
      ${fld('d.truck','Truck',{ph:'Not selected'})}<div>${fld('d.trailer','Trailer',{opt:1,ph:'Not selected'})}${chk('trailerReq','Trailer required')}</div>
      <div>${fld('d.driver','Driver',{ph:'Not selected'})}${chk('driverReq','Driver required')}${chk('approval','Driver approval required')}</div>
      <div>${fld('d.codriver','Co-driver',{opt:1,ph:'Not selected'})}${chk('codriverReq','Co-driver required')}</div></div>
-    <div class="radius">Truck radius search</div></div></div>
+    <div class="radius">${tr('Truck radius search')}</div></div></div>
   </div>
-  <div class="fc-foot"><button class="pill" data-action="to-list">Cancel</button><button class="pill o-fill" id="save-btn" data-action="save">Save order</button></div>`;
+  <div class="fc-foot"><button class="pill" data-action="to-list">${tr('Cancel')}</button><button class="pill o-fill" id="save-btn" data-action="save">${tr('Save order')}</button></div>`;
  document.getElementById('view').innerHTML=`<div class="form-wrap ${ai&&S.panel?'with-panel':''}">
-  <section class="form-card">${ex?'':`<div class="fc-head"><button class="pill sm" data-action="to-list">${ic('left')}Back to Orders</button>
-   <div class="fc-title"><h1>New order</h1>${docBtn}<button class="pill">${ic('route')}Route optimization</button><div class="status"><span class="l">Status:</span><i></i>Undispatched</div><span style="color:#555;margin-left:14px">${ic('more')}</span></div></div>`}
-   ${ex?'':`<div class="ftabs"><div class="act">Stops</div><div>Financial indicators</div><div>Documents</div></div>`}
+  <section class="form-card">${ex?'':`<div class="fc-head"><button class="pill sm" data-action="to-list">${ic('left')}${tr('Back to Orders')}</button>
+   <div class="fc-title"><h1>${tr('New order')}</h1>${docBtn}<button class="pill" data-na>${ic('route')}${tr('Route optimization')}</button><div class="status"><span class="l">Status:</span><i></i>${tr('Undispatched')}</div><span class="more-btn" data-na style="color:#555;margin-left:8px">${ic('more')}</span></div></div>`}
+   ${ex?'':`<div class="ftabs"><div class="act">${tr('Stops')}</div><div data-na>${tr('Financial indicators')}</div><div data-na>${tr('Documents')}</div></div>`}
    ${content}</section>
   ${ai&&S.panel?panelHtml():''}</div>`;
  const nb=document.querySelector('.fc-body');if(nb)nb.scrollTop=st;
@@ -525,7 +678,7 @@ function updateValidation(){
  document.querySelectorAll('.fld-wrap[data-key]').forEach(el=>{
   const k=el.dataset.key,idx=iss.indexOf(k),err=show&&idx>-1;
   el.classList.toggle('has-err',err);el.querySelectorAll('.ai-badge,.helper.err').forEach(x=>x.remove());
-  if(err){el.insertAdjacentHTML('beforeend',`<span class="ai-badge">${idx+1} of ${iss.length}</span><div class="helper err">This is a mandatory field.</div>`);}
+  if(err){el.insertAdjacentHTML('beforeend',`<span class="ai-badge">${idx+1} ${L2('of','von')} ${iss.length}</span><div class="helper err">${tr('This is a mandatory field.')}</div>`);}
  });
  const b=document.getElementById('status-banner');if(b&&S.mode==='review')b.innerHTML=bannerHtml();
  const sv=document.getElementById('save-btn');if(sv)sv.disabled=iss.length>0;
@@ -535,12 +688,12 @@ function updateValidation(){
 function ddHtml(){
  const key=S.open.key,f=field(key),spec=OPTS[f],val=get(key);
  const items=spec.list.map(x=>typeof x==='string'?{v:x}:x);
- const opts=items.map(x=>{const sel=Array.isArray(val)?val.includes(x.v):val===x.v;const lab=x.l||x.v;
-  return `<div class="dd-opt ${sel?'sel':''}" data-action="pick" data-val="${esc(x.v)}" data-f="${esc((lab+' '+(x.r||'')).toLowerCase())}">
+ const opts=items.map(x=>{const sel=Array.isArray(val)?val.includes(x.v):val===x.v;const lab=tr(x.l||x.v),right=tr(x.r||'');
+  return `<div class="dd-opt ${sel?'sel':''}" data-action="pick" data-val="${esc(x.v)}" data-f="${esc((lab+' '+right).toLowerCase())}">
    ${spec.multi?`<span class="bx">${sel?ic('check'):''}</span>`:''}${spec.addr?ic('building','ico'):''}
-   <div class="grow">${esc(lab)}${x.w?`<div class="warn">${ic('alert')}Cargo space info not available</div>`:''}</div>${x.r?`<span class="right">${esc(x.r)}</span>`:''}</div>`}).join('');
- return `${spec.search?`<div class="dd-search"><input data-dd-search placeholder="Search" value="${esc(S.open.q||'')}">${ic('search')}</div>`:''}
-  <div class="dd-list">${opts}<div class="dd-empty" style="display:none">No results</div></div>${spec.addNew?`<div class="dd-foot"><button class="pill sm" data-action="close-dd">${ic('plus')}Add new</button></div>`:''}`;
+   <div class="grow">${esc(lab)}${x.w?`<div class="warn">${ic('alert')}${tr('Cargo space info not available')}</div>`:''}</div>${right?`<span class="right">${esc(right)}</span>`:''}</div>`}).join('');
+ return `${spec.search?`<div class="dd-search"><input data-dd-search placeholder="${tr('Search')}" value="${esc(S.open.q||'')}">${ic('search')}</div>`:''}
+  <div class="dd-list">${opts}<div class="dd-empty" style="display:none">${tr('No results')}</div></div>${spec.addNew?`<div class="dd-foot"><button class="pill sm" data-na>${ic('plus')}${tr('Add new')}</button></div>`:''}`;
 }
 function renderDD(){
  const L=document.getElementById('dd-layer');
@@ -566,26 +719,39 @@ function renderModal(){
  const R=document.getElementById('modal-root');
  if(S.upload){const u=S.upload,f=u.file;
   R.innerHTML=`<div class="overlay"><div class="dlg"><button class="x" data-action="close-upload">${ic('x')}</button>
-  <div class="dlg-h"><div class="tile">${ic('upload')}</div><h3>Create order from document</h3></div>
-  <p class="d">Upload a transport order (PDF, photo or email). The AI extracts customer, stops, dates and freight – you review and confirm.</p>
-  <div class="drop ${f&&!u.err?'dim':''}" id="drop"><div class="up">${ic('upload')}</div><button class="cta" data-action="pick-file">Click to upload</button>
-   <div class="h1">or drag a transport order here</div><div class="h2">PDF, JPG, PNG, email (.eml) · max. 10 MB</div></div>
-  ${f?`<div class="frow ${u.err?'bad':''}"><span class="ok">${ic(u.err?'alert':'check')}</span><div><div class="nm">${esc(f.name)}</div><div class="sz">${u.err?esc(u.err):`${fsize(f.size)} · ready`}</div></div><button class="del" data-action="rm-file">${ic('trash')}</button></div>`:''}
-  <div class="note"><b>i</b>Nothing is saved until you create the order. The document is then attached to it.</div>
-  <div class="dlg-f"><button class="btn" data-action="close-upload">Cancel</button><button class="btn pri" data-action="extract" ${f&&!u.err?'':'disabled'}>Extract order data</button></div></div></div>`;
+  <div class="dlg-h"><div class="tile">${ic('upload')}</div><h3>${tr('Create order from document')}</h3></div>
+  <p class="d">${tr('Upload a transport order (PDF, photo or email). The AI extracts customer, stops, dates and freight – you review and confirm.')}</p>
+  <div class="drop ${f&&!u.err?'dim':''}" id="drop"><div class="up">${ic('upload')}</div><button class="cta" data-action="pick-file">${tr('Click to upload')}</button>
+   <div class="h1">${tr('or drag a transport order here')}</div><div class="h2">${tr('PDF, JPG, PNG, email (.eml) · max. 10 MB')}</div></div>
+  ${f?`<div class="frow ${u.err?'bad':''}"><span class="ok">${ic(u.err?'alert':'check')}</span><div><div class="nm">${esc(f.name)}</div><div class="sz">${u.err?esc(u.err):`${fsize(f.size)} · ${tr('ready')}`}</div></div><button class="del" data-action="rm-file">${ic('trash')}</button></div>`:''}
+  <div class="note"><b>i</b>${tr('Nothing is saved until you create the order. The document is then attached to it.')}</div>
+  <div class="dlg-f"><button class="btn" data-action="close-upload">${tr('Cancel')}</button><button class="btn pri" data-action="extract" ${f&&!u.err?'':'disabled'}>${tr('Extract order data')}</button></div></div></div>`;
   const dz=document.getElementById('drop');
   ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('dragover')}));
   ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.remove('dragover')}));
   dz.addEventListener('drop',e=>{const fl=e.dataTransfer.files[0];if(fl)takeFile(fl)});
  }else if(S.req!=null){const sel=S.reqSel;
-  R.innerHTML=`<div class="overlay" style="background:rgba(60,60,60,.35);backdrop-filter:none"><div class="dlg req"><div class="req-h">Add requirements<button data-action="close-req">${ic('x')}</button></div>
-  <div class="req-b">${REQS.map(r=>`<div class="chk ${sel.includes(r)?'on':''}" data-action="req-tg" data-r="${esc(r)}"><span class="bx">${sel.includes(r)?ic('check'):''}</span>${r}</div>`).join('')}</div>
-  <div class="req-f"><button class="pill" style="height:42px;padding:0 24px" data-action="close-req">Cancel</button><button class="pill o-fill" style="height:42px;padding:0 26px" data-action="req-save">Save</button></div></div></div>`;
+  R.innerHTML=`<div class="overlay" style="background:rgba(60,60,60,.35);backdrop-filter:none"><div class="dlg req"><div class="req-h">${tr('Add requirements')}<button data-action="close-req">${ic('x')}</button></div>
+  <div class="req-b">${REQS.map(r=>`<div class="chk ${sel.includes(r)?'on':''}" data-action="req-tg" data-r="${esc(r)}"><span class="bx">${sel.includes(r)?ic('check'):''}</span>${tr(r)}</div>`).join('')}</div>
+  <div class="req-f"><button class="pill" style="height:42px;padding:0 24px" data-action="close-req">${tr('Cancel')}</button><button class="pill o-fill" style="height:42px;padding:0 26px" data-action="req-save">${tr('Save')}</button></div></div></div>`;
+ }else if(S.langSel){
+  R.innerHTML=`<div class="overlay plain"><div class="dlg lang" role="dialog" aria-modal="true" aria-labelledby="lang-t"><button class="x" data-action="close-lang" aria-label="${tr('Cancel')}">${ic('x')}</button>
+  <div class="dlg-h"><div class="tile">${ic('globe')}</div><h3 id="lang-t">${tr('Language')}</h3></div>
+  <p class="d">${tr('Choose your preferred language for the DKV Cockpit Portal. You can change this setting anytime later.')}</p>
+  <div class="lang-list" role="radiogroup" aria-labelledby="lang-t">${LANGS.map(([c,n])=>`<button role="radio" aria-checked="${c===S.langSel}" data-action="lang-pick" data-l="${c}" ${c==='en'||c==='de'?'':'aria-disabled="true" data-na'}>${c===S.langSel?ic('check'):''}${n}</button>`).join('')}</div>
+  <div class="dlg-f"><button class="btn" data-action="close-lang">${tr('Cancel')}</button><button class="btn save" data-action="lang-save">${tr('Save')}</button></div></div></div>`;
  }else R.innerHTML='';
 }
+function renderChrome(){
+ document.documentElement.lang=LANG;document.title=`Cockpit · ${tr('Order management')} – AI OCR prototype`;
+ document.getElementById('page-title').textContent=tr('Order management');
+ document.getElementById('user-menu').innerHTML=`<button data-action="lang">${ic('globe')}${tr('Language')}</button><button data-na>${ic('gear')}${tr('Personal settings')}</button><button data-na>${ic('logout')}${tr('Logout')}</button>`;
+ renderSidebar();
+}
+function userMenu(open){document.getElementById('user-menu').hidden=!open;document.getElementById('user-btn').setAttribute('aria-expanded',open);}
 const fsize=b=>b<1048576?Math.max(1,Math.round(b/1024))+' KB':(b/1048576).toFixed(1)+' MB';
 function takeFile(f){const ok=/\.(pdf|jpe?g|png|eml)$/i.test(f.name);
- S.upload.file=f;S.upload.err=!ok?'File type not supported – use PDF, JPG, PNG or .eml':f.size>10485760?`${fsize(f.size)} – file is larger than 10 MB`:'';renderModal();}
+ S.upload.file=f;S.upload.err=!ok?tr('File type not supported – use PDF, JPG, PNG or .eml'):f.size>10485760?`${fsize(f.size)} – ${tr('file is larger than 10 MB')}`:'';renderModal();}
 
 const STEPS=[['Reading the document','1 page read',1300],['Recognising order details','Baltijos Prekės UAB · Curtainsider 13.6 m',1700],['Detecting stops, dates & times','2 stops · 12.12.2026',1500],['Detecting tasks','1 Euro pallet · 2,800 kg',1200],['Matching customers & addresses','Orbit address book',1300]];
 function startExtraction(){
@@ -596,16 +762,16 @@ function startExtraction(){
  const run=i=>{if(S.mode!=='extracting')return;if(i>=STEPS.length){finishExtraction();return;}S.step=i;updExtract();S.timer=setTimeout(()=>run(i+1),STEPS[i][2]);};
  run(0);
 }
-function extractHtml(){return `<div class="extract"><div class="ex-in"><div class="tile">${ic('file')}</div><h2>Extracting order data</h2>
- <div class="fn">${esc(S.file.name)} · ${fsize(S.file.size)}</div><div class="bar"><div id="ex-bar" style="width:4%"></div></div><div class="elapsed" id="ex-el">0 s elapsed</div>
- <div id="ex-steps"></div><div class="foot">Nothing is saved until you review it. You can change every field.</div>
- <button class="cancel" data-action="cancel-extract">Cancel &amp; fill in manually</button></div></div>`;}
+function extractHtml(){return `<div class="extract"><div class="ex-in"><div class="tile">${ic('file')}</div><h2>${tr('Extracting order data')}</h2>
+ <div class="fn">${esc(S.file.name)} · ${fsize(S.file.size)}</div><div class="bar"><div id="ex-bar" style="width:4%"></div></div><div class="elapsed" id="ex-el">0 ${tr('s elapsed')}</div>
+ <div id="ex-steps"></div><div class="foot">${tr('Nothing is saved until you review it. You can change every field.')}</div>
+ <button class="cancel" data-action="cancel-extract">${tr('Cancel &amp; fill in manually')}</button></div></div>`;}
 function updExtract(){
  const total=STEPS.reduce((a,s)=>a+s[2],0),el=Date.now()-S.t0;
  const b=document.getElementById('ex-bar');if(!b)return;b.style.width=Math.min(100,4+96*el/total)+'%';
- document.getElementById('ex-el').textContent=Math.floor(el/1000)+' s elapsed';
+ document.getElementById('ex-el').textContent=Math.floor(el/1000)+' '+tr('s elapsed');
  document.getElementById('ex-steps').innerHTML=STEPS.map((s,i)=>{const c=i<S.step?'done':i===S.step?'act':'';
-  return `<div class="step ${c}"><span class="n">${i<S.step?ic('check'):i+1}</span><div><div class="tt">${s[0]}</div>${c==='done'?`<div class="ss">${s[1]}</div>`:c==='act'?'<div class="ss">Running …</div>':''}</div></div>`}).join('');
+  return `<div class="step ${c}"><span class="n">${i<S.step?ic('check'):i+1}</span><div><div class="tt">${tr(s[0])}</div>${c==='done'?`<div class="ss">${tr(s[1])}</div>`:c==='act'?`<div class="ss">${tr('Running …')}</div>`:''}</div></div>`}).join('');
 }
 function stopExtraction(){clearInterval(S.tick);clearTimeout(S.timer);}
 function finishExtraction(){
@@ -622,37 +788,47 @@ function finishExtraction(){
  const b=document.querySelector('.fc-body');if(b)b.scrollTop=0;
 }
 function panelHtml(){const f=S.file,isImg=/^image\//.test(f.type),isPdf=/pdf/.test(f.type)||/\.pdf$/i.test(f.name);
- const orig=isPdf?`<iframe src="${S.fileUrl}#toolbar=1&navpanes=0&view=FitH" title="Source document"></iframe>`:isImg?`<div class="imgwrap"><img src="${S.fileUrl}" alt=""></div>`:`<div class="empty">Preview is not available for this file type.</div>`;
+ const orig=isPdf?`<iframe src="${S.fileUrl}#toolbar=1&navpanes=0&view=FitH" title="${tr('Source document')}"></iframe>`:isImg?`<div class="imgwrap"><img src="${S.fileUrl}" alt=""></div>`:`<div class="empty">${tr('Preview is not available for this file type.')}</div>`;
  const e=t=>`<mark class="e">${t}</mark>`;
  const txt=`Transport Order ${e('Baltijos Prekės UAB')}<br>${e('DE-2612-3054')}<br>Good day, please carry out the following transport.<br>
   Pickup ${e('12.12.2026')}, ${e('08:00-12:00')}, Praha<br>Delivery ${e('12.12.2026')}, ${e('07:00-15:00')}, <mark class="c">Ljubljana</mark><br>
   Goods ${e('Steel profiles')}<br>Quantity ${e('1 pal.')} / ${e('2800 kg')}<br>Vehicle ${e('Curtainsider')} semi-trailer, 13.6 m<br>Reference Number to follow<br>
   Freight price Agreed price 1,120 EUR<br>The exact unloading time will follow. Please confirm capacity and planned pickup time. Thank you.<br>Please confirm at short notice.`;
- return `<aside class="doc-panel"><div class="dp-h"><div><div class="t">Source document</div><div class="f">${esc(f.name)}</div></div><button data-action="toggle-panel">${ic('x')}</button></div>
- <div class="seg"><button class="${S.panelTab==='original'?'on':''}" data-action="ptab" data-t="original">Original</button><button class="${S.panelTab==='text'?'on':''}" data-action="ptab" data-t="text">Recognised text</button></div>
- ${S.panelTab==='original'?`<div class="viewer">${orig}</div>`:`<div class="rtext">${txt}</div><div class="legend"><mark class="c">Please check</mark><mark class="e">Extracted</mark></div>`}</aside>`;
+ return `<aside class="doc-panel"><div class="dp-h"><div><div class="t">${tr('Source document')}</div><div class="f">${esc(f.name)}</div></div><button data-action="toggle-panel">${ic('x')}</button></div>
+ <div class="seg"><button class="${S.panelTab==='original'?'on':''}" data-action="ptab" data-t="original">Original</button><button class="${S.panelTab==='text'?'on':''}" data-action="ptab" data-t="text">${tr('Recognised text')}</button></div>
+ ${S.panelTab==='original'?`<div class="viewer">${orig}</div>`:`<div class="rtext">${txt}</div><div class="legend"><mark class="c">${tr('Please check')}</mark><mark class="e">${tr('Extracted')}</mark></div>`}</aside>`;
 }
 
 /* ======================= navigation ======================= */
 function goList(){stopExtraction();S.view='list';S.open=null;renderDD();render();}
-function newOrderView(){S.view='form';S.mode='manual';S.order=newOrder();S.entryBanner=true;S.file=null;S.panel=false;S.corrected=new Set();S.open=null;S.highlight=null;render();}
+function newOrderView(copy){S.view='form';S.mode='manual';S.isCopy=!!copy;S.order=copy||newOrder();S.entryBanner=!copy;S.file=null;S.panel=false;S.corrected=new Set();S.open=null;S.highlight=null;render();}
 function save(){
- const o=S.order,id=S.nextId++;const c=o.customer.replace(/^\[\d+\]\s*/,'').split(',')[0];
- const a=(o.stops[0].address||'').split(',');S.orders.unshift({id,st:'Undispatched',co:c,org:a.slice(1,3).join(',').trim()});
- S.counts.all++;S.counts.und++;S.highlight=id;goList();toast(`Order ${id} was created successfully.`);
+ const id=S.nextId++;S.orders.unshift({id,st:'Undispatched',data:structuredClone(S.order)});
+ S.counts.all++;S.counts.und++;S.highlight=id;goList();toast(L2(`Order ${id} was created successfully.`,`Auftrag ${id} wurde erfolgreich angelegt.`));
 }
 function toast(m){const R=document.getElementById('toast-root');
  R.innerHTML=`<div class="toast"><span class="ic">${ic('check')}</span><span>${m}</span><button class="x" data-action="close-toast">${ic('x')}</button></div>`;
- clearTimeout(S.tt);S.tt=setTimeout(()=>{R.innerHTML='';S.highlight=null;document.querySelectorAll('tr.new').forEach(r=>r.classList.remove('new'));},3000);}
+ clearTimeout(S.tt);S.tt=setTimeout(()=>{R.innerHTML='';S.highlight=null;document.querySelectorAll('tr.new').forEach(r=>{r.classList.add('faded');r.classList.remove('new');setTimeout(()=>r.classList.remove('faded'),700);});},3000);}
 function render(){if(S.view==='list'){renderList();}else renderForm();}
 
 /* ======================= events ======================= */
 document.addEventListener('click',e=>{
  const a=e.target.closest('[data-action]'),act=a&&a.dataset.action;
- if(S.open&&!e.target.closest('#dd-layer')&&act!=='open'){S.open=null;if(!act){renderForm();return;}}
+ if(act!=='user-menu')userMenu(false);
+ hideTip();
+ if(act==='row-menu'){const was=a.getAttribute('aria-expanded')==='true';closeRowMenu();if(!was)openRowMenu(a);return;}
+ if(e.target.closest('#row-menu'))return;
+ closeRowMenu();
+ if(S.open&&!e.target.closest('#dd-layer')&&act!=='open'){S.open=null;if(!act||act==='user-menu')renderForm();if(!act)return;}
  if(!act)return;
  const i=+a.dataset.i;
  switch(act){
+  case 'dup':duplicate(+a.dataset.id);break;
+  case 'user-menu':userMenu(document.getElementById('user-menu').hidden);break;
+  case 'lang':S.langSel=LANG;renderModal();break;
+  case 'lang-pick':S.langSel=a.dataset.l;renderModal();document.querySelector('.lang-list [aria-checked=true]').focus();break;
+  case 'close-lang':S.langSel=null;renderModal();break;
+  case 'lang-save':LANG=S.langSel;S.langSel=null;try{localStorage.setItem('lang',LANG);}catch(e){}renderModal();renderChrome();render();if(S.view==='form'&&S.mode==='extracting')updExtract();break;
   case 'to-list':goList();break;
   case 'new-order':newOrderView();break;
   case 'close-entry':S.entryBanner=false;renderForm();break;
@@ -691,11 +867,16 @@ document.addEventListener('input',e=>{
  if(field(k)==='note'){const h=e.target.closest('.fld-wrap').querySelector('.helper');if(h)h.textContent=`${e.target.value.length} / 255`;}
  updateValidation();
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.open){S.open=null;renderForm();}else if(S.upload||S.req!=null){S.upload=null;S.req=null;renderModal();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFloating();if(S.open){S.open=null;renderForm();}else if(S.upload||S.req!=null||S.langSel){S.upload=null;S.req=null;S.langSel=null;renderModal();}else userMenu(false);}});
 document.getElementById('file-in').addEventListener('change',e=>{const f=e.target.files[0];if(f&&S.upload)takeFile(f);e.target.value='';});
 addEventListener('resize',placeDD);
+document.addEventListener('mouseover',e=>{if(S.naEl&&S.naEl.contains(e.target))return;const t=e.target.closest('[data-tip]');t?showTip(t):hideTip();});
+document.addEventListener('focusin',e=>{if(e.target.matches('[data-tip]:focus-visible'))showTip(e.target);});
+document.addEventListener('focusout',hideTip);
+const closeFloating=()=>{hideTip();closeRowMenu();};
+addEventListener('resize',closeFloating);document.addEventListener('scroll',closeFloating,true);
 
-renderSidebar();render();
+renderChrome();render();
 </script>
 </body>
 </html>

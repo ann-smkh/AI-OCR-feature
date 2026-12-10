@@ -14,6 +14,10 @@ The order creation form is not redesigned. The AI flow sits on top of the curren
 6. **Source document:** a side panel shows the original file and the recognised text.
 7. **Save order:** this is enabled once every required field is filled. The new order shows up in the list with a success toast.
 
+## Language
+
+The interface switches between English and German: user menu (top right) → **Language** → **Save**. The choice is remembered in the browser. German strings live in the `DE` dictionary in `prototype/index.html`, split into wording taken from the live product and proposed wording that still needs a review.
+
 ## Run it locally
 
 No build step is needed. The prototype is a single HTML file.
