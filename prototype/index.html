@@ -346,21 +346,33 @@ td .sub2{font-size:12.5px;color:var(--ink2)}
 
 /* source document panel */
 .doc-panel{width:400px;flex:none;background:#fff;border-radius:20px;padding:22px 22px 18px;display:flex;flex-direction:column;min-height:0}
-.dp-h{display:flex;justify-content:space-between}
+.dp-h{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
 .dp-h .t{font-size:18px;font-weight:500}
 .dp-h .f{font-size:13px;color:#555;margin-top:3px}
-.seg{display:flex;gap:10px;margin:18px 0 16px}
-.seg button{height:42px;padding:0 18px;border-radius:10px;border:1px solid #e3e5e8;font-size:15px}
-.seg button.on{background:#e8f1fd;border-color:#e8f1fd;color:#0d63c7}
-.viewer{flex:1;min-height:0;background:#3c3c3c;border-radius:8px 8px 0 0;display:flex;flex-direction:column;overflow:hidden}
-.viewer iframe,.viewer .imgwrap{flex:1;border:0;width:100%;background:#525659}
-.viewer .imgwrap{overflow:auto;display:flex;justify-content:center;padding:12px}
-.viewer img{max-width:100%;background:#fff}
-.viewer .empty{color:#ddd;padding:30px;text-align:center;font-size:13px}
-.rtext{border:1px solid #e3e5e8;border-radius:10px;padding:18px 20px;font-size:14.5px;line-height:1.75;overflow:auto}
-mark.e{background:#b7eac6;color:#174d2b;border-radius:3px;padding:1px 3px}
-mark.c{background:#fde8e8;color:#b3261e;border:1px solid #e49090;border-radius:3px;padding:0 3px}
-.legend{display:flex;gap:12px;margin-top:14px;font-size:13px}
+.viewer-slot{margin-top:18px;flex:1;min-height:0;display:flex}
+.viewer{position:relative;flex:1;min-width:0;background:#eceef1;border-radius:10px;overflow:hidden}
+.vw-scroll{position:absolute;inset:0;overflow:auto;cursor:grab;touch-action:pan-x pan-y;outline-offset:-2px}
+.vw-scroll.drag{cursor:grabbing;user-select:none}
+.vw-pages{width:max-content;min-width:100%;padding:12px 12px 72px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.vw-pg{background:#fff;box-shadow:0 1px 4px rgba(20,30,45,.16);flex:none}
+.vw-pg canvas,.vw-pg img{display:block;width:100%;height:100%;-webkit-user-drag:none;user-select:none}
+.vw-ctl{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;background:#fff;border:1px solid #dfe2e6;border-radius:12px;padding:4px;box-shadow:0 4px 14px rgba(20,30,45,.16);white-space:nowrap}
+.vw-ctl[hidden]{display:none}
+.vw-ctl button{height:36px;min-width:36px;border-radius:8px;display:grid;place-items:center;color:#263238}
+.vw-ctl button:hover:not(:disabled){background:#f0f2f5}
+.vw-ctl button:disabled{color:#b4b9c0;cursor:default}
+.vw-ctl .pct{min-width:56px;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums}
+.vw-ctl .pgs{font-size:14px;color:#555;padding:0 12px 0 10px;margin-left:4px;border-left:1px solid #e3e5e8;font-variant-numeric:tabular-nums}
+.viewer.mail{background:#fff;border:1px solid #e3e5e8}
+.viewer.mail .vw-scroll{cursor:auto}
+.ml{padding:18px 18px 22px;font-size:14px;line-height:1.55}
+.ml-s{font-size:16px;font-weight:600;line-height:1.35;margin-bottom:12px;overflow-wrap:anywhere}
+.ml-h{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;padding-bottom:14px;border-bottom:1px solid #e3e5e8}
+.ml-h dt{color:#666}.ml-h dd{margin:0;overflow-wrap:anywhere}
+.ml-b{white-space:pre-wrap;overflow-wrap:anywhere;padding:16px 0 20px}
+.ml-n{border-top:1px solid #e3e5e8;padding-top:14px;font-size:13px;color:#666}
+.dp-h>div{min-width:0}.dp-h .f{overflow-wrap:anywhere}
+.viewer .empty{color:#555;padding:30px;text-align:center;font-size:13px}
 
 /* toast */
 .toast{position:fixed;right:30px;bottom:30px;z-index:70;background:#effaf2;border:1px solid #7fd19b;border-radius:12px;padding:15px 18px;display:flex;gap:14px;align-items:center;width:470px;font-size:15px;color:#263a2d;box-shadow:0 8px 24px rgba(0,0,0,.08);animation:tin .3s ease}
@@ -408,7 +420,7 @@ const IC={
  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
  help:'<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>',
  search:'<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',x:'<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
- plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',plusC:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
+ minus:'<path d="M5 12h14"/>',plus:'<path d="M5 12h14"/><path d="M12 5v14"/>',plusC:'<circle cx="12" cy="12" r="10"/><path d="M8 12h8"/><path d="M12 8v8"/>',
  upload:'<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
  file:'<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>',
  check:'<path d="M20 6 9 17l-5-5"/>',trash:'<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
@@ -471,7 +483,8 @@ const DE={
  'File type not supported – use PDF, JPG, PNG or .eml':'Dateityp nicht unterstützt – verwenden Sie PDF, JPG, PNG oder .eml','file is larger than 10 MB':'Datei ist größer als 10 MB',
  'Extracting order data':'Auftragsdaten werden ausgelesen','s elapsed':'s vergangen','Running …':'Läuft …','Nothing is saved until you review it. You can change every field.':'Es wird nichts gespeichert, bis Sie alles geprüft haben. Sie können jedes Feld ändern.','Cancel &amp; fill in manually':'Abbrechen &amp; manuell ausfüllen',
  'Reading the document':'Dokument wird gelesen','1 page read':'1 Seite gelesen','Recognising order details':'Auftragsdetails werden erkannt','Baltijos Prekės UAB · Curtainsider 13.6 m':'Baltijos Prekės UAB · Curtainsider 13,6 m','Detecting stops, dates & times':'Stopps, Termine & Zeiten werden erkannt','2 stops · 12.12.2026':'2 Stopps · 12.12.2026','Detecting tasks':'Aufgaben werden erkannt','1 Euro pallet · 2,800 kg':'1 Europalette · 2.800 kg','Matching customers & addresses':'Kunden & Adressen werden abgeglichen','Orbit address book':'Orbit-Adressbuch',
- 'Preview is not available for this file type.':'Für diesen Dateityp ist keine Vorschau verfügbar.','Recognised text':'Erkannter Text','Please check':'Bitte prüfen','Extracted':'Ausgelesen'
+ 'Preview is not available for this file type.':'Für diesen Dateityp ist keine Vorschau verfügbar.','Zoom in':'Vergrößern','Zoom out':'Verkleinern','Reset zoom':'Zoom zurücksetzen',
+ 'From':'Von','To':'An','Date':'Datum','(no subject)':'(kein Betreff)','This email has no text.':'Diese E-Mail enthält keinen Text.','Attachments are not included. Upload the PDF separately.':'Anhänge sind nicht enthalten. Laden Sie die PDF-Datei separat hoch.'
 };
 const LANGS=[['en','EN - English'],['cs','CS - Čeština'],['da','DA - Dansk'],['de','DE - Deutsch'],['es','ES - Español'],['fr','FR - Français'],['hr','HR - Hrvatski'],['it','IT - Italiano']];
 let LANG='en';try{if(localStorage.getItem('lang')==='de')LANG='de';}catch(e){}
@@ -665,6 +678,7 @@ function renderForm(){
    ${ex?'':`<div class="ftabs"><div class="act">${tr('Stops')}</div><div data-na>${tr('Financial indicators')}</div><div data-na>${tr('Documents')}</div></div>`}
    ${content}</section>
   ${ai&&S.panel?panelHtml():''}</div>`;
+ if(ai&&S.panel)mountViewer();
  const nb=document.querySelector('.fc-body');if(nb)nb.scrollTop=st;
  if(nb)nb.addEventListener('scroll',placeDD);
  updateValidation();renderDD();
@@ -784,19 +798,136 @@ function finishExtraction(){
    tasks:[{packaging:'Euro pallet',l:'1200',w:'800',h:'',qty:'1',weight:'2800',m3:'',ldm:'0,4'}]}];
  o.d.truckType=['Trailer truck'];o.d.bodyType=['Curtainsider'];
  S.notes=['Customer ‘Baltijos Prekės UAB’ matched with ID 91.','Delivery city ‘Ljubljana’ added as a new delivery party since no matching company was found in the master data.'];
- S.corrected=new Set();S.mode='review';S.panel=false;S.panelTab='original';renderForm();
+ S.corrected=new Set();S.mode='review';S.panel=false;renderForm();
  const b=document.querySelector('.fc-body');if(b)b.scrollTop=0;
 }
-function panelHtml(){const f=S.file,isImg=/^image\//.test(f.type),isPdf=/pdf/.test(f.type)||/\.pdf$/i.test(f.name);
- const orig=isPdf?`<iframe src="${S.fileUrl}#toolbar=1&navpanes=0&view=FitH" title="${tr('Source document')}"></iframe>`:isImg?`<div class="imgwrap"><img src="${S.fileUrl}" alt=""></div>`:`<div class="empty">${tr('Preview is not available for this file type.')}</div>`;
- const e=t=>`<mark class="e">${t}</mark>`;
- const txt=`Transport Order ${e('Baltijos Prekės UAB')}<br>${e('DE-2612-3054')}<br>Good day, please carry out the following transport.<br>
-  Pickup ${e('12.12.2026')}, ${e('08:00-12:00')}, Praha<br>Delivery ${e('12.12.2026')}, ${e('07:00-15:00')}, <mark class="c">Ljubljana</mark><br>
-  Goods ${e('Steel profiles')}<br>Quantity ${e('1 pal.')} / ${e('2800 kg')}<br>Vehicle ${e('Curtainsider')} semi-trailer, 13.6 m<br>Reference Number to follow<br>
-  Freight price Agreed price 1,120 EUR<br>The exact unloading time will follow. Please confirm capacity and planned pickup time. Thank you.<br>Please confirm at short notice.`;
- return `<aside class="doc-panel"><div class="dp-h"><div><div class="t">${tr('Source document')}</div><div class="f">${esc(f.name)}</div></div><button data-action="toggle-panel">${ic('x')}</button></div>
- <div class="seg"><button class="${S.panelTab==='original'?'on':''}" data-action="ptab" data-t="original">Original</button><button class="${S.panelTab==='text'?'on':''}" data-action="ptab" data-t="text">${tr('Recognised text')}</button></div>
- ${S.panelTab==='original'?`<div class="viewer">${orig}</div>`:`<div class="rtext">${txt}</div><div class="legend"><mark class="c">${tr('Please check')}</mark><mark class="e">${tr('Extracted')}</mark></div>`}</aside>`;
+function panelHtml(){
+ return `<aside class="doc-panel"><div class="dp-h"><div><div class="t">${tr('Source document')}</div><div class="f">${esc(S.file.name)}</div></div><button data-action="toggle-panel">${ic('x')}</button></div>
+ <div class="viewer-slot"></div></aside>`;
+}
+
+/* ======================= document viewer =======================
+   PDFs are drawn with PDF.js, so the controls are ours and look the same in every browser.
+   The viewer element lives outside the render cycle: editing a field must not reset zoom or scroll. */
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/',ZMIN=1,ZMAX=3,ZSTEP=.25; // zoom 1 = page fits the panel width
+let V=null;function mountViewer(){
+ const slot=document.querySelector('.viewer-slot');if(!slot)return;
+ if(!V||V.url!==S.fileUrl)V=createViewer(S.file,S.fileUrl);
+ const {top,left}=V;slot.replaceChildren(V.el);if(V.mail)V.sc.innerHTML=mailHtml(V.mail);layoutViewer();
+ V.sc.scrollTop=top;V.sc.scrollLeft=left;
+}
+function createViewer(f,url){
+ const el=document.createElement('div');el.className='viewer';
+ el.innerHTML='<div class="vw-scroll" tabindex="0"><div class="vw-pages"></div></div><div class="vw-ctl" hidden></div>';
+ const v={url,el,sc:el.firstChild,box:el.querySelector('.vw-pages'),ctl:el.lastChild,pages:[],z:1,top:0,left:0},sc=v.sc;
+ sc.addEventListener('scroll',()=>{if(!el.isConnected)return;v.top=sc.scrollTop;v.left=sc.scrollLeft;drawPages(v);viewerCtl(v);});
+ sc.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();setZoom(v.z*Math.exp(-e.deltaY/150));},{passive:false});
+ let d=null;
+ sc.addEventListener('pointerdown',e=>{if(v.mail||e.button||e.pointerType!=='mouse')return;d={x:e.clientX,y:e.clientY,l:sc.scrollLeft,t:sc.scrollTop};sc.setPointerCapture(e.pointerId);sc.classList.add('drag');});
+ sc.addEventListener('pointermove',e=>{if(d){sc.scrollLeft=d.l-(e.clientX-d.x);sc.scrollTop=d.t-(e.clientY-d.y);}});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(t=>sc.addEventListener(t,()=>{d=null;sc.classList.remove('drag');}));
+ new ResizeObserver(()=>{if(V===v&&el.isConnected)layoutViewer();}).observe(sc);
+ loadPages(v,f);
+ return v;
+}
+async function loadPages(v,f){
+ const add=(w,h,page,node)=>{const pg=document.createElement('div');pg.className='vw-pg';if(node)pg.append(node);v.box.append(pg);v.pages.push({w,h,page,el:pg,drawn:0});};
+ const none=()=>{v.sc.innerHTML=`<div class="empty">${tr('Preview is not available for this file type.')}</div>`;};
+ try{
+  if(isMail(f)){const m=parseMail(await f.arrayBuffer());if(!m)return none();v.mail=m;v.el.classList.add('mail');v.sc.innerHTML=mailHtml(m);return;}
+  if(/^image\//.test(f.type)){const img=new Image();img.alt=f.name;img.draggable=false;img.src=v.url;await img.decode();add(img.naturalWidth,img.naturalHeight,null,img);}
+  else if(/pdf/.test(f.type)||/\.pdf$/i.test(f.name)){
+   const lib=await import(PDFJS+'build/pdf.min.mjs');lib.GlobalWorkerOptions.workerSrc=PDFJS+'build/pdf.worker.min.mjs';
+   const doc=await lib.getDocument({data:await f.arrayBuffer(),cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/'}).promise;
+   for(let i=1;i<=doc.numPages;i++){const page=await doc.getPage(i),vp=page.getViewport({scale:1});add(vp.width,vp.height,page);}
+  }else return none();
+ }catch(err){
+  console.warn('Document preview failed',err);v.pages=[];
+  // PDF.js could not load (e.g. offline): fall back to the browser's own viewer
+  if(/\.pdf$/i.test(f.name))v.el.innerHTML=`<iframe src="${v.url}#navpanes=0&view=FitH" title="${tr('Source document')}" style="border:0;width:100%;height:100%"></iframe>`;else none();
+  return;
+ }
+ if(V===v&&v.el.isConnected)layoutViewer();
+}
+/* Emails (.eml): headers and text only. Attachments are not read, the user is told to upload the PDF itself. HTML mails are shown as text only, so nothing in them can run or load. */
+const isMail=f=>/\.eml$/i.test(f.name)||f.type==='message/rfc822';
+const toBytes=bin=>Uint8Array.from(bin,c=>c.charCodeAt(0));
+const decodeText=(bin,cs)=>{let d;try{d=new TextDecoder(cs||'utf-8');}catch(e){d=new TextDecoder();}return d.decode(toBytes(bin));};
+const unQP=t=>t.replace(/=[ \t]*\r?\n/g,'').replace(/=([0-9a-f]{2})/gi,(_,h)=>String.fromCharCode(parseInt(h,16)));
+const unB64=t=>{try{return atob(t.replace(/[^a-z0-9+/]/gi,''));}catch(e){return '';}};
+const headerText=t=>decodeText(t||'').replace(/(\?=)\s+(?==\?)/g,'$1').replace(/=\?([^?*]+)(?:\*[^?]*)?\?([bq])\?([^?]*)\?=/gi,(_,cs,q,x)=>decodeText(/b/i.test(q)?unB64(x):unQP(x.replace(/_/g,' ')),cs)).trim();
+function mimePart(raw){
+ const m=/\r?\n\r?\n/.exec(raw),head=m?raw.slice(0,m.index):raw,body=m?raw.slice(m.index+m[0].length):'',h={};
+ head.replace(/\r?\n[ \t]+/g,' ').split(/\r?\n/).forEach(l=>{const i=l.indexOf(':');if(i>0){const k=l.slice(0,i).toLowerCase();if(!(k in h))h[k]=l.slice(i+1).trim();}});
+ const param=(k,n)=>{const v=h[k]||'',x=new RegExp(`;\\s*${n}\\*=([^']*)'[^']*'([^;]+)`,'i').exec(v);
+  if(x)return decodeText(x[2].trim().replace(/%([0-9a-f]{2})/gi,(_,c)=>String.fromCharCode(parseInt(c,16))),x[1]);
+  const y=new RegExp(`;\\s*${n}=(?:"((?:[^"\\\\]|\\\\.)*)"|([^;\\s]+))`,'i').exec(v);return y?headerText(y[1]??y[2]):'';};
+ return {h,body,param,type:(h['content-type']||'text/plain').split(';')[0].trim().toLowerCase()};
+}
+function htmlToText(html){
+ const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('script,style,title').forEach(n=>n.remove());
+ const w=d.createTreeWalker(d.body,NodeFilter.SHOW_TEXT),ts=[];while(w.nextNode())ts.push(w.currentNode);ts.forEach(n=>n.data=n.data.replace(/\s+/g,' '));
+ d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));d.querySelectorAll('td,th').forEach(n=>n.append('  '));d.querySelectorAll('p,div,tr,li,h1,h2,h3,h4,table').forEach(n=>n.append('\n'));
+ return d.body.textContent.replace(/[ \t]+\n/g,'\n').replace(/\n[ \t]+/g,'\n');
+}
+function parseMail(buf){
+ const u=new Uint8Array(buf);let raw='';for(let i=0;i<u.length;i+=32768)raw+=String.fromCharCode(...u.subarray(i,i+32768));
+ const root=mimePart(raw),h=root.h;if(!h.from&&!h.subject&&!h.date)return null;
+ let text='',html='',hasAtts=false;
+ (function walk(p,depth){
+  const b=p.param('content-type','boundary');
+  if(p.type.startsWith('multipart/')&&b&&depth<10){
+   ('\n'+p.body).split(new RegExp('\\r?\\n--'+b.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=--|[ \\t]*\\r?\\n|$)')).slice(1).forEach(x=>{if(!x.startsWith('--'))walk(mimePart(x.replace(/^[ \t]*\r?\n/,'')),depth+1);});return;}
+  const enc=(p.h['content-transfer-encoding']||'').toLowerCase(),data=enc==='base64'?unB64(p.body):enc==='quoted-printable'?unQP(p.body):p.body;
+  const disp=p.h['content-disposition']||'',name=p.param('content-disposition','filename')||p.param('content-type','name'),isAtt=/^attachment/i.test(disp);
+  if(!isAtt&&!name&&p.type==='text/plain'){text+=(text?'\n':'')+decodeText(data,p.param('content-type','charset'));return;}
+  if(!isAtt&&!name&&p.type==='text/html'){html+=decodeText(data,p.param('content-type','charset'));return;}
+  if(!isAtt&&p.h['content-id']&&p.type.startsWith('image/'))return; // logos inside the signature
+  hasAtts=true;
+ })(root,0);
+ const d=new Date(h.date);
+ return {subject:headerText(h.subject),from:headerText(h.from),to:headerText(h.to),date:isNaN(d)?null:d,rawDate:h.date||'',text:(text.trim()?text:htmlToText(html)).replace(/\r\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim(),hasAtts};
+}
+function mailHtml(m){
+ const date=m.date?m.date.toLocaleString(LANG==='de'?'de-DE':'en-GB',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):m.rawDate;
+ const row=(k,v)=>v?`<dt>${tr(k)}</dt><dd>${esc(v)}</dd>`:'';
+ return `<div class="ml"><div class="ml-s">${esc(m.subject||tr('(no subject)'))}</div><dl class="ml-h">${row('From',m.from)}${row('To',m.to)}${row('Date',date)}</dl>
+ <div class="ml-b">${esc(m.text||tr('This email has no text.'))}</div>
+ ${m.hasAtts?`<div class="ml-n">${tr('Attachments are not included. Upload the PDF separately.')}</div>`:''}</div>`;
+}
+function layoutViewer(){
+ const v=V;if(!v.pages.length)return;
+ const w=(v.sc.clientWidth-24)*v.z;
+ v.pages.forEach(p=>{p.el.style.width=w+'px';p.el.style.height=w*p.h/p.w+'px';});
+ drawPages(v);viewerCtl(v);
+}
+function setZoom(z){
+ const v=V,sc=v.sc;z=Math.min(ZMAX,Math.max(ZMIN,z));if(!v.pages.length||z===v.z)return;
+ // keep whatever is in the middle of the panel in the middle
+ const k=z/v.z,cx=sc.clientWidth/2,cy=sc.clientHeight/2,x=(sc.scrollLeft+cx-12)*k+12-cx,y=(sc.scrollTop+cy-12)*k+12-cy,atTop=sc.scrollTop<=0;
+ v.z=z;layoutViewer();sc.scrollLeft=x;sc.scrollTop=atTop?0:y;
+}
+function drawPages(v){
+ // only pages near the visible area, redrawn at the current zoom so text stays sharp
+ const top=v.sc.scrollTop-400,bot=v.sc.scrollTop+v.sc.clientHeight+400;
+ v.pages.forEach(async p=>{
+  if(!p.page||p.el.offsetTop>bot||p.el.offsetTop+p.el.offsetHeight<top)return;
+  const px=Math.round(p.el.clientWidth*Math.min(devicePixelRatio||1,2));
+  p.want=px;if(p.busy||p.drawn===px||!px)return;
+  p.busy=true;
+  try{const vp=p.page.getViewport({scale:px/p.w}),c=document.createElement('canvas');c.width=px;c.height=Math.round(vp.height);
+   await p.page.render({canvasContext:c.getContext('2d'),viewport:vp}).promise;p.el.replaceChildren(c);p.drawn=px;
+  }catch(err){console.warn('Page render failed',err);p.drawn=px;}
+  p.busy=false;if(p.want!==p.drawn)drawPages(v);
+ });
+}
+function viewerCtl(v){
+ const n=v.pages.length,mid=v.sc.scrollTop+v.sc.clientHeight/2;let cur=1;v.pages.forEach((p,i)=>{if(p.el.offsetTop<=mid)cur=i+1;});
+ if(!v.ctl.firstChild)v.ctl.innerHTML=`<button data-action="zoom-out">${ic('minus')}</button><button class="pct" data-action="zoom-reset"></button><button data-action="zoom-in">${ic('plus')}</button><span class="pgs"></span>`;
+ const [out,pct,inn,pgs]=v.ctl.children;
+ [[out,'Zoom out'],[pct,'Reset zoom'],[inn,'Zoom in']].forEach(([b,t])=>{b.title=tr(t);b.setAttribute('aria-label',tr(t));});
+ out.disabled=v.z<=ZMIN;inn.disabled=v.z>=ZMAX;pct.textContent=Math.round(v.z*100)+'%';
+ pgs.hidden=n<2;pgs.textContent=`${cur} / ${n}`;v.ctl.hidden=false;
 }
 
 /* ======================= navigation ======================= */
@@ -838,8 +969,10 @@ document.addEventListener('click',e=>{
   case 'close-upload':S.upload=null;renderModal();break;
   case 'extract':startExtraction();break;
   case 'cancel-extract':stopExtraction();S.mode='manual';S.entryBanner=false;S.order=newOrder();renderForm();break;
+  case 'zoom-in':setZoom((Math.floor(V.z/ZSTEP+.001)+1)*ZSTEP);break;
+  case 'zoom-out':setZoom((Math.ceil(V.z/ZSTEP-.001)-1)*ZSTEP);break;
+  case 'zoom-reset':setZoom(1);break;
   case 'toggle-panel':S.panel=!S.panel;renderForm();break;
-  case 'ptab':S.panelTab=a.dataset.t;renderForm();break;
   case 'open':{const k=a.dataset.key;S.open=S.open&&S.open.key===k?null:{key:k,q:''};renderForm();break;}
   case 'pick':{const k=S.open.key,v=a.dataset.val,f=field(k);
    if(OPTS[f].multi){const arr=[...get(k)];const p=arr.indexOf(v);p>-1?arr.splice(p,1):arr.push(v);set(k,arr);const q=document.querySelector('[data-dd-search]');S.open.q=q?q.value:'';}

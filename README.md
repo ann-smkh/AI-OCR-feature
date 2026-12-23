@@ -11,7 +11,7 @@ The order creation form is not redesigned. The AI flow sits on top of the curren
 3. **Upload:** the user drags in a PDF, JPG, PNG or .eml file (max 10 MB) and clicks **Extract order data**.
 4. **Extraction:** a progress screen shows the steps and the elapsed time. The user can cancel and fill in the order manually.
 5. **Review:** the form is prefilled. Fields the AI couldn't fill are highlighted with an "n of N" chip, and a banner shows how many fields still need attention.
-6. **Source document:** a side panel shows the original file and the recognised text.
+6. **Source document:** a side panel shows the original file with zoom controls (100–300%). PDFs are drawn with PDF.js, loaded from a CDN. Emails (.eml) show the sender, subject, date and text. Attachments are not read, a note asks to upload the PDF separately. Try it with `docs/test-files/transport_order.eml`.
 7. **Save order:** this is enabled once every required field is filled. The new order shows up in the list with a success toast.
 
 ## Language
